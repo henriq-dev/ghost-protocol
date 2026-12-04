@@ -1,0 +1,16 @@
+{
+  "name": "ghost-protocol",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GHOST PROTOCOL — furtividade cyberpunk em 3D (three.js)",
+  "scripts": {
+    "build": "esbuild src/entrada.js --bundle --minify --format=iife --outfile=game.js",
+    "dev": "esbuild src/entrada.js --bundle --format=iife --outfile=game.js --watch --servedir=."
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

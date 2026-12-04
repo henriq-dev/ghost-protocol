@@ -1,0 +1,85 @@
+GHOST PROTOCOL · v1.0 — edição 3D
+=================================
+
+COMO JOGAR
+  Dê dois cliques em index.html (Chrome, Edge ou Firefox atualizados).
+  Não precisa instalar nada nem de servidor: o motor 3D já está embutido em game.js.
+  Clique em "Iniciar invasão"; o mouse é capturado para olhar. Esc pausa.
+
+CONTROLES
+  W A S D ........ mover            Mouse ......... olhar
+  Shift .......... correr (barulho) C ............. agachar (passa sob lasers)
+  E .............. interagir        V ............. Net-Vision
+  1 / 2 / 3 ...... hackear a câmera na mira (BREACH / HIJACK / OVERLOAD)
+  Q .............. drone            G ............. isca sonora
+  N .............. ampliar o mapa   M ............. som     P / Esc ... pausa
+
+DESEMPENHO
+  Menu > SISTEMA > Qualidade:
+    Desempenho — sem sombras, reflexos nem oclusão; texturas de 512 px (notebooks e vídeo integrado)
+    Alta ........ sombras, reflexo em meia resolução, oclusão de ambiente, texturas de 1024 px, MSAA (padrão)
+    Ultra ....... mais luzes com sombra, reflexo em resolução cheia, oclusão mais fina, mais partículas
+  "Mostrar FPS" exibe a taxa de quadros no canto inferior direito.
+
+ESTRUTURA
+  index.html ......... página do jogo
+  style.css .......... interface (HUD, menu, terminal)
+  game.js ............ jogo empacotado (gerado, não edite)
+  img/ ............... imagem de fundo do menu
+  src/mapa.js ........ planta do setor, colisão na grade, linha de visão, rotas
+  src/simulacao.js ... regras: movimento, guardas, câmeras, hacks (sem gráficos)
+  src/cena.js ........ mundo 3D: geometria, materiais, luzes, sombras, reflexos
+  src/efeitos.js ..... pós-processamento (bloom, glitch, grão) e partículas
+  src/texturas.js .... texturas procedurais
+  src/audio.js ....... som sintetizado
+  src/interface.js ... HUD, menu e puzzle do terminal
+  src/jogo.js ........ laço principal, controles e retorno visual/sonoro
+  src/entrada.js ..... ponto de entrada
+
+  As constantes de sensação (velocidade, aceleração, atrito, altura dos olhos)
+  ficam no topo de src/simulacao.js, em FISICA.
+
+NOVIDADES DA v1.0
+  - Relevo real (mapas de normais) em paredes, piso e racks
+  - Três tipos de parede por zona: corredores, área técnica e núcleo
+  - Vigas, tubulação e eletrodutos no teto
+  - Oclusão de ambiente (cantos e encontros mais escuros)
+  - Telas dos consoles animadas, que reagem ao alarme, ao hack e ao corte de energia
+
+PARA ALTERAR O CÓDIGO (opcional, requer Node.js)
+  npm install
+  npm run build      -> gera game.js de novo
+  npm run dev        -> recompila ao salvar e serve em http://localhost:8000
+
+MODERNIZAÇÃO v1.0
+=================
+- Menu com imagem original preservada, composição nova e HUD adaptado a telas menores.
+- Painéis estruturais instanciados, guias emissivas no piso, vapor baixo em Alta/Ultra.
+- Poças delimitadas com ondulação animada; gradação de cor e riscos anamórficos.
+- Laço com passos de 1/120 s, delta limitado e deslocamento integrado analiticamente.
+- Colisão robusta mesmo em sobreposição inicial, deslizando nas paredes.
+- BFS reutilizado em campos de rota com cache limitado a 48 destinos.
+- Pausa ao perder foco; limpeza de entradas e reinício de efeitos/partículas/estado.
+- Descarte único de materiais, texturas, instâncias, sombras, alvos e passes de pós-processamento.
+- Vozes de áudio limitadas a 40, nós desconectados ao terminar, falhas de áudio tratadas.
+- Proteção contra cores HDR inválidas antes do bloom e contra deltas inválidos.
+
+VERIFICAÇÃO
+- 13 testes automatizados: taxas de atualização, diagonal, colisão, estado e regras de hacking.
+- Partida verificada no navegador: WASD, Net-Vision, drone, pausa, reinício,
+  sequência de terminal pela interface, extração, vitória e nova partida.
+- Aceleração, atrito e velocidades originais foram mantidos; a integração temporal foi corrigida.
+- Os testes do motor estão em testes/simulacao.test.js; execute npm install e
+  npx vitest run --config testes/vitest.config.js para repetir.
+
+LIMITES
+- Não foi possível medir FPS em GPU real, ouvir o áudio ou avaliar a sensação
+  do mouse em hardware físico neste ambiente de verificação.
+- No seu PC: abra index.html, ative Mostrar FPS, compare Desempenho/Alta/Ultra,
+  teste WASD + Shift, mova o mouse, pause/retome e abra um terminal.
+- Neblina é aproximada por fog exponencial, feixes e plano procedural de vapor;
+  não é um renderizador volumétrico de ray marching. Riscos anamórficos são
+  um filtro leve; o jogo mantém MSAA em Alta/Ultra, não instala SMAA externo.
+- Mantidos todos os hacks, guardas, câmeras, drone, iscas, lasers, terminal e objetivos.
+
+NOVO (Etapa 2): tela final com nota S–D, pontos, tempo, detecção máxima, vezes visto, hacks, iscas, alarme e recorde salvo no navegador.
