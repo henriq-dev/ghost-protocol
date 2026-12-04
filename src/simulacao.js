@@ -1,5 +1,7 @@
 // Âncora: regras da missão (furtividade, guardas, câmeras, hacks). Não importa three.js nem o DOM.
 import { PONTOS, LASERS, ROTAS, CAMERAS, solido, dist, giro, raio, enxerga, proximoPasso, limitar } from './mapa.js';
+import { COMBATE, ATAQUES, criarCombate, atacar, atualizarCombate } from './combate.js';
+export { COMBATE } from './combate.js';
 
 // Âncora: constantes de sensação (game feel) — ajuste aqui
 export const FISICA = {
@@ -18,17 +20,19 @@ export function criarMissao(emitir = () => {}) {
     alerta: 0, calma: 0, agachado: false, net: false, drone: null, bateria: 100, carga: 100, pip: null,
     alvoHack: null, pico: 0, hacks: 0, passo: 0, nivelSom: 0, sirene: 0, iscas: 3, hack: false, dados: 0,
     escuro: 0, alarme: false, vistos: 0, laser: true, visto: false, aviso: '', tAviso: 0,
-    manutencao: false, saida: ''
+    manutencao: false, saida: '', combate: criarCombate()
   };
-  const guarda = (...rota) => ({ x: rota[0][0], y: rota[0][1], a: 0, rota, i: 1, alvo: null, espera: 0, marcado: 0, viu: false, som: 0 });
+  const guarda = (...rota) => ({ x: rota[0][0], y: rota[0][1], a: 0, rota, i: 1, alvo: null, espera: 0, marcado: 0, viu: false, som: 0, vx: 0, vy: 0,
+    hp: COMBATE.HP_GUARDA, hpMax: COMBATE.HP_GUARDA, flash: 0, atordoado: 0, recuo: 0, morto: false, tMorto: 0, ferido: false, alertado: 0 });
   const guardas = ROTAS.map((r) => guarda(...r));
   const cameras = CAMERAS.map((k) => ({ ...k, a: k.base, off: 0, ligada: true, viu: false }));
-  return { j, guardas, cameras, t: 0, fim: null, emitir };
+  // avisar/ruido/mover vão junto para o módulo de combate não depender deste arquivo
+  return { j, guardas, cameras, drops: [], t: 0, fim: null, emitir, avisar, ruido, mover };
 }
 
 export function avisar(m, texto, s = 3) { m.j.aviso = texto; m.j.tAviso = s; }
 export function ruido(m, ponto, alcance) {
-  m.guardas.forEach((g) => { if (dist(g, ponto) < alcance) { g.alvo = { x: ponto.x, y: ponto.y }; g.espera = 3; } });
+  m.guardas.forEach((g) => { if (!g.morto && dist(g, ponto) < alcance) { g.alvo = { x: ponto.x, y: ponto.y }; g.espera = 3; } });
 }
 
 // Âncora: colisão círculo x grade, deslizando nas paredes
@@ -90,7 +94,7 @@ export function atualizar(m, dt, ent) {
 
   if (j.drone) {
     j.bateria -= 6 * dt;
-    guardas.forEach((g) => { if (enxerga(j.drone, g, 8, MEIO_FOV)) g.marcado = 12; });
+    guardas.forEach((g) => { if (!g.morto && enxerga(j.drone, g, 8, MEIO_FOV)) g.marcado = 12; });
     if (j.bateria <= 0) { j.drone = null; avisar(m, 'Drone sem bateria'); emitir('drone', false); }
   } else j.bateria = Math.min(100, j.bateria + 2 * dt);
 
@@ -115,8 +119,21 @@ export function atualizar(m, dt, ent) {
   }
 
   // Guardas: patrulha, investigação e perseguição
+  atualizarCombate(m, dt);
   guardas.forEach((g) => {
+    if (g.morto) return;
     g.marcado -= dt;
+    // Atordoado (golpe pesado / EMP): não vê nem anda
+    if (g.atordoado > 0) { g.atordoado -= dt; g.viu = false; g.a += dt * 3; return; }
+    // Recuo: ferido demais, se afasta do jogador antes de voltar à caça
+    if (g.recuo > 0) {
+      g.recuo -= dt; g.viu = false;
+      const a = Math.atan2(g.y - j.y, g.x - j.x);
+      g.a += giro(a - g.a) * (1 - Math.exp(-8 * dt));
+      mover(g, Math.cos(a) * 1.4 * dt, Math.sin(a) * 1.4 * dt, 0.2);
+      if (g.recuo <= 0) { g.alvo = { x: j.x, y: j.y }; g.espera = 3; }
+      return;
+    }
     g.viu = enxerga(g, j, j.escuro ? 2.5 : 5.5, 0.6);
     if (g.viu) {
       ganho += (18 + 60 * (1 - dist(g, j) / 5.5)) * furtivo;
@@ -133,7 +150,7 @@ export function atualizar(m, dt, ent) {
       const p = mesma ? destino : proximoPasso(g, destino);
       const a = Math.atan2(p.y - g.y, p.x - g.x);
       g.a += giro(a - g.a) * (1 - Math.exp(-8 * dt));
-      const passo = Math.min(dist(g, p), (j.alarme ? 1.7 : g.alvo ? 1.2 : 0.8) * dt * (g.viu && j.alerta < 60 ? 0 : 1));
+      const passo = Math.min(dist(g, p), (j.alarme ? 1.7 : g.ferido && g.alvo ? 1.5 : g.alvo ? 1.2 : 0.8) * dt * (g.viu && j.alerta < 60 ? 0 : 1));
       g.x += Math.cos(a) * passo; g.y += Math.sin(a) * passo;
     }
     if (dist(g, j) < 0.6 && (j.alarme || g.viu)) terminar(m, 'CAPTURADO', 'A segurança da NEXUS interceptou você.', false);
@@ -152,7 +169,7 @@ export function atualizar(m, dt, ent) {
     if (!j.agachado) emitir('passo', corre);
   }
   guardas.forEach((g) => {
-    if ((g.som -= dt) > 0) return;
+    if (g.morto || (g.som -= dt) > 0) return;
     g.som = 0.55;
     const rel = giro(Math.atan2(g.y - j.y, g.x - j.x) - j.a);
     emitir('passoGuarda', { vol: 0.07 * (1 - dist(g, j) / 7), lado: Math.sin(rel) });
@@ -193,7 +210,7 @@ export function resultado(m, vitoria = true) {
   const pontos = !vitoria ? 0 : Math.max(0, Math.round(1000 - Math.max(0, tempo - 120) * 2 - j.pico * 3 - j.vistos * 60 - (j.alarme ? 300 : 0) + Math.min(j.hacks, 5) * 20));
   const nota = !vitoria ? '—' : pontos >= 900 ? 'S' : pontos >= 750 ? 'A' : pontos >= 550 ? 'B' : pontos >= 350 ? 'C' : 'D';
   const estilo = !vitoria ? 'Missão fracassada' : j.alarme ? 'Improviso sob pressão' : j.pico < 30 ? 'Sem vestígios' : j.hacks >= 3 ? 'Especialista em sistemas' : 'Infiltrador';
-  return { tempo, pico: Math.floor(j.pico), vistos: j.vistos, hacks: j.hacks, iscas: 3 - j.iscas, alarme: j.alarme, dados: j.dados, saida: j.saida, pontos, nota, estilo };
+  return { tempo, abates: j.combate.abates, pico: Math.floor(j.pico), vistos: j.vistos, hacks: j.hacks, iscas: 3 - j.iscas, alarme: j.alarme, dados: j.dados, saida: j.saida, pontos, nota, estilo };
 }
 
 // Âncora: nota final conforme o estilo de jogo
@@ -220,6 +237,7 @@ export function acao(m, k) {
   if (m.fim) return;
   const { j, emitir } = m;
   if (/^Digit[123]$/.test(k)) hackear(m, Number(k.at(-1)));
+  if (ATAQUES[k]) atacar(m, ATAQUES[k]);
   if (k === 'KeyV') { j.net = !j.net; emitir('net', j.net); }
   if (k === 'KeyC') { j.agachado = !j.agachado; emitir('agachar', j.agachado); }
   if (k === 'KeyQ') {

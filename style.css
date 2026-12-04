@@ -306,3 +306,52 @@
 .gp-res-item strong { font:700 18px var(--mono); } .gp-res-item.ruim { border-color:var(--perigo); }
 .gp-res-recorde { font:600 12px var(--mono); opacity:.7; }
 @media(max-width:720px){ .gp-res-grade{grid-template-columns:repeat(2,1fr);} .gp-nota{font-size:48px;width:64px;height:64px;} }
+
+/* ---------- Âncora: combate (v1.3) ---------- */
+.gp-combate { position: absolute; right: 22px; bottom: 22px; display: grid; grid-template-columns: repeat(4, 62px); gap: 6px; z-index: 5; }
+.gp-combate[hidden] { display: none; }
+.gp-combate button { position: relative; overflow: hidden; height: 62px; display: grid; place-items: center; align-content: center; gap: 1px; padding: 0;
+  background: var(--vidro); border: 1px solid var(--linha); color: var(--ciano); font: 600 9px var(--mono); letter-spacing: .5px; touch-action: none;
+  --cd: 0; transition: border-color .15s, box-shadow .15s, color .15s; }
+.gp-combate button b { font-size: 19px; line-height: 1; text-shadow: 0 0 10px currentColor; }
+.gp-combate button small { font: 600 8px var(--mono); opacity: .75; text-transform: uppercase; }
+.gp-combate button kbd { position: absolute; top: 3px; left: 4px; margin: 0; font-size: 8px; padding: 0 3px; }
+/* Recarga: varredura escura que encolhe no sentido horário */
+.gp-combate button i { position: absolute; inset: 0; pointer-events: none;
+  background: conic-gradient(rgba(2, 6, 11, .78) calc(var(--cd) * 360deg), transparent 0); }
+.gp-combate button.pronto { border-color: var(--ciano); box-shadow: inset 0 0 12px rgba(34, 211, 238, .18); }
+.gp-combate button[data-ataque="pesado"] { color: var(--ambar); } .gp-combate button[data-ataque="pesado"].pronto { border-color: var(--ambar); box-shadow: inset 0 0 12px rgba(251, 146, 60, .2); }
+.gp-combate button.sem-carga { color: var(--fraco); border-color: var(--linha); box-shadow: none; }
+.gp-combate button.usou { animation: gp-usou .28s ease-out; }
+@keyframes gp-usou { 0% { transform: scale(.9); filter: brightness(2.2); } 100% { transform: none; filter: none; } }
+.gp-fps { bottom: 96px; }
+
+/* Marcador de acerto na mira e número de dano */
+.gp-mira u { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; opacity: 0; pointer-events: none;
+  background: linear-gradient(45deg, transparent 45%, #fff 45%, #fff 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, #fff 45%, #fff 55%, transparent 55%);
+  -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px); mask: radial-gradient(circle, transparent 5px, #000 5.5px); filter: drop-shadow(0 0 4px #fff); }
+.gp-mira u.critico { filter: drop-shadow(0 0 5px #ff2bd6) hue-rotate(0deg); background-color: transparent; }
+.gp-mira u.morto { filter: drop-shadow(0 0 6px #ff3048); }
+.gp-mira u.ativo { animation: gp-acerto .24s ease-out; }
+@keyframes gp-acerto { 0% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0; transform: scale(.9); } }
+.gp-dano { position: absolute; left: 50%; top: calc(50% - 52px); transform: translateX(-50%); margin: 0; opacity: 0; pointer-events: none;
+  font: 700 15px var(--titulo, sans-serif); letter-spacing: 2px; color: #e8fbff; text-shadow: 0 0 10px rgba(34, 211, 238, .9); white-space: nowrap; }
+.gp-dano.critico { color: #ffd1f5; text-shadow: 0 0 12px #ff2bd6; }
+.gp-dano.morto { color: #ffd3d8; text-shadow: 0 0 14px #ff3048; font-size: 17px; }
+.gp-dano.ativo { animation: gp-dano .7s ease-out forwards; }
+@keyframes gp-dano { 0% { opacity: 0; transform: translate(-50%, 8px) scale(1.25); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -22px); } }
+.gp-status .gp-abates { grid-column: 2; grid-row: 1; text-align: left; color: var(--texto); }
+.gp-status .gp-combo { color: var(--magenta, #ff2bd6); text-shadow: 0 0 8px currentColor; }
+
+/* Celular: os ataques ficam acima da grade de ações */
+[data-toque] .gp-combate { right: 16px; bottom: 214px; grid-template-columns: repeat(4, 43px); gap: 6px; }
+[data-toque] .gp-combate button { height: 50px; }
+[data-toque] .gp-combate button kbd { display: none; }
+[data-toque] .gp-acao { bottom: 276px; }
+[data-toque] .gp-fps { bottom: auto; top: 180px; }
+@media (max-width: 720px) {
+  [data-toque] .gp-combate { right: 10px; bottom: 170px; grid-template-columns: repeat(4, 36px); gap: 4px; }
+  [data-toque] .gp-combate button { height: 42px; } [data-toque] .gp-combate button b { font-size: 16px; } [data-toque] .gp-combate button small { font-size: 7px; }
+  [data-toque] .gp-acao { bottom: 220px; }
+  .gp-status { bottom: 150px; }
+}

@@ -1,4 +1,4 @@
-GHOST PROTOCOL · v1.2 — edição 3D
+GHOST PROTOCOL · v1.3 — edição 3D
 =================================
 
 COMO JOGAR
@@ -13,6 +13,10 @@ CONTROLES
   1 / 2 / 3 ...... hackear a câmera na mira (BREACH / HIJACK / OVERLOAD)
   Q .............. drone            G ............. isca sonora
   N .............. ampliar o mapa   M ............. som     P / Esc ... pausa
+  F / clique esq.  golpe rápido (3 seguidos = combo, o 3º causa quase o dobro)
+  R / clique dir.  golpe pesado (atordoa e empurra, recarga 3,5 s)
+  T .............. disparo de pulso à distância (25% de carga, recarga 1,2 s)
+  B .............. onda EMP em área (50% de carga, atordoa por 3,5 s, recarga 14 s)
 
 DESEMPENHO
   Menu > SISTEMA > Qualidade:
@@ -102,3 +106,34 @@ LIMITES
 
 NOVO (Etapa 2): tela final com nota S–D, pontos, tempo, detecção máxima, vezes visto, hacks, iscas, alarme e recorde salvo no navegador.
 NOVO (Etapa 3): novo setor ao sul com terminal de manutenção, túnel e 2ª saída de emergência.
+
+NOVIDADES DA v1.3 — COMBATE
+  Onda 1 · Guardas derrotáveis
+  - Guardas têm 100 de vida, barra de vida acima da cabeça, piscam ao levar dano
+    e tombam, apagam e afundam no piso ao serem abatidos
+  - Cada abate deixa um cristal: isca sonora (se faltar alguma) ou +40% de carga
+  - Golpe em guarda desprevenido (sem te ver, sem alerta) causa dano x3: abate silencioso
+  - IA: guarda ferido persegue mais rápido; guardas a até 6 células ouvem a luta e
+    correm para sua posição; com menos de 30 de vida o guarda recua por 2,5 s;
+    atordoado (visor piscando em ciano) não vê nem anda
+  - Cada golpe que não abate soma 8% de detecção
+  Onda 2 · Novos ataques e sensação
+  - Bastão de choque em primeira pessoa com animação por ataque
+  - Hitstop curto, tremor de câmera por tipo de golpe, faíscas de impacto, luz de
+    impacto (Alta/Ultra), pulso nas bordas da tela, traçante do disparo e anel da EMP
+  - HUD: painel de ataques com recarga circular, marcador de acerto na mira,
+    número de dano, contador de combo e de abates; abates na tela final
+  - No celular os 4 ataques viram botões acima da grade de ações
+  Onda 3 · Visual
+  - Halo nos visores dos guardas, cristais de drop com brilho, arco de golpe aditivo
+  - Tudo com malhas e luzes fixas e reaproveitadas: nenhum objeto é criado por
+    golpe e o número de luzes não muda (sem recompilar shaders durante o jogo)
+
+  As constantes do combate ficam no topo de src/combate.js, em COMBATE;
+  a sensação (hitstop, tremor) fica em SENTIR, em src/jogo.js.
+  Testes: npm install && npm test (29 testes, 6 novos de combate).
+
+CORREÇÕES DA v1.3
+  - Botões de toque Net/Drone/Agachar agora acendem também no celular
+    (antes só o primeiro botão de cada tecla, o do PC, era atualizado)
+  - O HUD não faz mais buscas no DOM a cada quadro

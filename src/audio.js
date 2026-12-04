@@ -85,6 +85,20 @@ export const Som = {
   extraido() { [784, 988, 1175].forEach((f, i) => this.tom(f, 0.3, 'sine', 0.08, 0, f, i * 0.07)); },
   vitoria() { [392, 523, 659, 784, 1047].forEach((f, i) => this.tom(f, 0.6, 'triangle', 0.09, 0, f, i * 0.12)); },
   derrota() { [392, 330, 262, 196].forEach((f, i) => this.tom(f, 0.5, 'sawtooth', 0.07, 0, f * 0.97, i * 0.16)); },
+  // Âncora: sons de combate
+  golpe(tipo) {
+    if (tipo === 'rapido') { this.sopro(2600, 0.09, 0.07, 'bandpass', 0, 0.8); this.tom(700, 0.06, 'square', 0.02, 0, 300); }
+    else if (tipo === 'pesado') { this.sopro(900, 0.22, 0.1, 'bandpass', 0, 0.6); this.tom(160, 0.25, 'sawtooth', 0.06, 0, 60); }
+    else if (tipo === 'disparo') { this.tom(2400, 0.14, 'square', 0.05, 0, 400); this.sopro(6000, 0.08, 0.05, 'highpass'); }
+    else { this.tom(90, 0.6, 'sawtooth', 0.09, 0, 30); this.tom(1800, 0.4, 'sine', 0.05, 0, 200); this.sopro(4000, 0.5, 0.07, 'highpass'); }
+  },
+  acerto(critico, morto) {
+    this.sopro(critico ? 700 : 1200, 0.09, 0.14, 'bandpass', 0, 1.5); this.tom(critico ? 110 : 180, 0.1, 'triangle', 0.1, 0, 50);
+    this.tom(3200, 0.05, 'square', 0.025, 0, 2200);
+    if (morto) { this.tom(240, 0.5, 'sawtooth', 0.06, 0, 40, 0.05); this.sopro(300, 0.35, 0.08, 'lowpass'); }
+  },
+  coleta() { [880, 1320].forEach((f, i) => this.tom(f, 0.12, 'sine', 0.06, 0, f * 1.02, i * 0.06)); },
+  recarga() { this.tom(240, 0.06, 'square', 0.025, 0, 200); },
   clique() { this.tom(1200, 0.04, 'square', 0.03, 0, 900); },
   foco() { this.tom(2100, 0.025, 'sine', 0.02); }
 };

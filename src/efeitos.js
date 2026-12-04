@@ -19,12 +19,12 @@ const Final = {
   uniforms: {
     tDiffuse: { value: null }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
     uAberr: { value: 0.002 }, uGrao: { value: 0.012 }, uScan: { value: 0.035 }, uGlitch: { value: 0 },
-    uNet: { value: 0 }, uDrone: { value: 0 }, uDano: { value: 0 }, uAlarme: { value: 0 }
+    uNet: { value: 0 }, uDrone: { value: 0 }, uDano: { value: 0 }, uAlarme: { value: 0 }, uImpacto: { value: 0 }
   },
   vertexShader: VERT,
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform vec2 uRes;
-    uniform float uT, uAberr, uGrao, uScan, uGlitch, uNet, uDrone, uDano, uAlarme;
+    uniform float uT, uAberr, uGrao, uScan, uGlitch, uNet, uDrone, uDano, uAlarme, uImpacto;
     varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
@@ -35,7 +35,7 @@ const Final = {
         if (h(vec2(fx, floor(uT * 22.0))) > 1.0 - uGlitch * 0.22) uv.x += (h(vec2(fx * 1.7, floor(uT * 30.0))) - 0.5) * 0.045 * uGlitch;
       }
       vec2 d = uv - 0.5; float r2 = dot(d, d);
-      vec2 off = d * (uAberr + uGlitch * 0.006) * (0.2 + r2 * 2.4);
+      vec2 off = d * (uAberr + uGlitch * 0.006 + uImpacto * 0.01) * (0.2 + r2 * 2.4);
       vec3 c = vec3(texture2D(tDiffuse, uv + off).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - off).b);
       // Anamorphic streak: bounded bright-only samples, no extra render target.
       vec3 streak = vec3(0.0);
@@ -52,6 +52,7 @@ const Final = {
       c *= 1.0 - (uScan + uDrone * 0.2 + uNet * 0.1) * (0.5 + 0.5 * sin(gl_FragCoord.y * 3.14159));
       c *= 1.0 - smoothstep(0.12, 0.62, r2) * 0.8;                                            // vinheta
       c += vec3(0.9, 0.04, 0.1) * smoothstep(0.06, 0.5, r2) * (uDano * 0.6 + uAlarme * 0.16);
+      c += vec3(0.55, 0.9, 1.0) * smoothstep(0.1, 0.55, r2) * uImpacto * 0.22;                 // pulso de impacto nas bordas
       c += (h(uv * uRes + uT * 61.0) - 0.5) * uGrao;
       gl_FragColor = vec4(max(c, 0.0), 1.0);
     }`

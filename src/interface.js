@@ -1,5 +1,6 @@
 // Âncora: interface (HUD, menu, terminal) — DOM puro; o jogo só chama as funções devolvidas
 import { PLANTA, LARG, ALT, LASERS, PONTOS, solido, dist, proximoPasso } from './mapa.js';
+import { COMBATE } from './combate.js';
 
 const MODELO = `
 <canvas class="gp-tela" aria-label="Visão em primeira pessoa"></canvas>
@@ -34,7 +35,8 @@ const MODELO = `
     </ul>
   </figure>
 
-  <div class="gp-mira" data-el="mira"><i></i><i></i><i></i><i></i><b></b></div>
+  <div class="gp-mira" data-el="mira"><i></i><i></i><i></i><i></i><b></b><u data-el="acerto" aria-hidden="true"></u></div>
+  <p class="gp-dano" data-el="dano" aria-hidden="true"></p>
   <p class="gp-aviso" data-el="aviso" aria-live="polite"></p>
 
   <div class="gp-painel gp-radial" data-el="radial" hidden>
@@ -55,6 +57,7 @@ const MODELO = `
   <div class="gp-painel gp-status">
     <div><span>CYBERDECK</span><div class="gp-medidor"><i data-el="carga"></i></div><b data-el="cargaTxt">100%</b></div>
     <div><span>DRONE</span><div class="gp-medidor gp-roxo"><i data-el="bateria"></i></div><b data-el="bateriaTxt">100%</b></div>
+    <div><span>ABATES</span><b class="gp-abates" data-el="abates">0</b><em class="gp-combo" data-el="combo"></em></div>
     <div><span>ISCAS</span><b class="gp-iscas" data-el="iscas">◆◆◆</b><em data-el="postura">EM PÉ</em></div>
   </div>
 
@@ -68,6 +71,13 @@ const MODELO = `
     <button type="button" data-k="KeyM"><kbd>M</kbd>Som</button>
     <button type="button" data-k="KeyP"><kbd>P</kbd>Pausa</button>
   </nav>
+  <!-- Âncora: ataques — no PC mostram a recarga; no celular viram os botões de combate -->
+  <div class="gp-combate" data-el="combate" aria-label="Ataques">
+    <button type="button" data-k="KeyF" data-ataque="rapido"><kbd>F</kbd><b>⚔</b><small>Golpe</small><i></i></button>
+    <button type="button" data-k="KeyR" data-ataque="pesado"><kbd>R</kbd><b>⚒</b><small>Pesado</small><i></i></button>
+    <button type="button" data-k="KeyT" data-ataque="disparo"><kbd>T</kbd><b>➶</b><small>Pulso</small><i></i></button>
+    <button type="button" data-k="KeyB" data-ataque="emp"><kbd>B</kbd><b>✺</b><small>EMP</small><i></i></button>
+  </div>
   <div class="gp-toque" aria-label="Controles de toque">
     <div class="gp-olhar" data-el="olhar"></div>
     <div class="gp-joio" data-el="joio"><i></i></div>
@@ -113,6 +123,10 @@ const MODELO = `
           <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Hackear câmera na mira</dd>
           <dt><kbd>Q</kbd></dt><dd>Drone de reconhecimento</dd>
           <dt><kbd>G</kbd></dt><dd>Isca sonora</dd>
+          <dt><kbd>F</kbd> / <kbd>Clique</kbd></dt><dd>Golpe rápido (3 seguidos = combo)</dd>
+          <dt><kbd>R</kbd> / <kbd>Botão dir.</kbd></dt><dd>Golpe pesado (atordoa)</dd>
+          <dt><kbd>T</kbd></dt><dd>Disparo de pulso (25% carga)</dd>
+          <dt><kbd>B</kbd></dt><dd>Onda EMP (50% carga)</dd>
           <dt><kbd>Esc</kbd></dt><dd>Pausa</dd>
         </dl>
       </div>
@@ -131,7 +145,7 @@ const MODELO = `
       </div>
     </div>
   </div>
-  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.2</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
+  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.3</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
 </section>
 
 <section class="gp-terminal" data-el="terminal" hidden>
@@ -147,7 +161,7 @@ const MODELO = `
   </div>
 </section>`;
 
-const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.2 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
+const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.3 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
 
 // Âncora: dica de ação conforme o que estiver ao alcance do jogador
 function dicaAcao(j) {
@@ -195,7 +209,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
       <div class="gp-res-grade">
         ${item('Tempo', fmt(r.tempo))}${item('Detecção máx.', r.pico + '%', r.pico >= 60)}
         ${item('Vezes visto', r.vistos, r.vistos > 0)}${item('Hacks', r.hacks)}
-        ${item('Iscas usadas', r.iscas + '/3')}${item('Alarme', r.alarme ? 'Sim' : 'Não', r.alarme)}
+        ${item('Iscas usadas', r.iscas + '/3')}${item('Guardas abatidos', r.abates ?? 0)}${item('Alarme', r.alarme ? 'Sim' : 'Não', r.alarme)}
       </div>
       ${r.saida ? `<p class="gp-res-recorde">Saída usada: ${r.saida}</p>` : ''}
       ${rec ? `<p class="gp-res-recorde">Recorde: nota ${rec.nota} · ${rec.pontos} pts · ${fmt(rec.tempo)}</p>` : ''}`;
@@ -345,7 +359,9 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
       c.fillStyle = k.ligada ? '#22d3ee' : '#64748b'; c.fillRect(k.x * ESC - 3, k.y * ESC - 2, 6, 4);
       c.fillRect(k.x * ESC + Math.cos(k.a) * 5 - 1, k.y * ESC + Math.sin(k.a) * 5 - 1, 3, 3);
     });
+    m.drops.forEach((d) => { c.fillStyle = d.tipo === 'isca' ? '#ffd60a' : '#39ff88'; c.fillRect(d.x * ESC - 2, d.y * ESC - 2, 4, 4); });
     guardas.forEach((g) => {
+      if (g.morto) return;
       if (!(j.net || g.marcado > 0 || dist(g, j) < 5)) return;
       c.fillStyle = g.viu ? '#ff2440' : '#ff6b7d'; c.beginPath(); c.arc(g.x * ESC, g.y * ESC, 3.5, 0, 7); c.fill();
       c.strokeStyle = '#ff244088'; c.beginPath(); c.moveTo(g.x * ESC, g.y * ESC); c.lineTo((g.x + Math.cos(g.a) * 0.9) * ESC, (g.y + Math.sin(g.a) * 0.9) * ESC); c.stroke();
@@ -357,6 +373,10 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
 
   // ---------- Âncora: HUD ----------
   const itens = [...el.objetivos.children];
+  const botoes = Object.fromEntries(['KeyV', 'KeyC', 'KeyQ'].map((k) => [k, [...raiz.querySelectorAll(`[data-k=${k}]`)]]));
+  const slots = [...el.combate.querySelectorAll('[data-ataque]')].map((b) => [b, b.dataset.ataque]);
+  const reiniciarAnim = (e, classe) => { e.classList.remove(classe); void e.offsetWidth; e.classList.add(classe); };
+  let tDano = 0;
   let avisoAtual = '', tMapa = 0;
   function hud(m, ativo, travado, dt) {
     const { j } = m;
@@ -392,11 +412,22 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
     const classes = `${j.net ? 'net ' : ''}${j.drone ? 'drone ' : ''}${j.alarme ? 'alarme ' : ''}${j.visto ? 'visto' : ''}`;
     if (cache.get('hud') !== classes) {
       cache.set('hud', classes); el.hud.className = 'gp-hud ' + classes;
-      raiz.querySelector('[data-k=KeyV]').classList.toggle('ligado', j.net);
-      raiz.querySelector('[data-k=KeyC]').classList.toggle('ligado', j.agachado);
-      raiz.querySelector('[data-k=KeyQ]').classList.toggle('ligado', !!j.drone);
+      botoes.KeyV.forEach((b) => b.classList.toggle('ligado', j.net));
+      botoes.KeyQ.forEach((b) => b.classList.toggle('ligado', !!j.drone));
     }
-    raiz.querySelector('[data-k=KeyC]').classList.toggle('ligado', j.agachado);
+    if (cache.get('agachado') !== j.agachado) { cache.set('agachado', j.agachado); botoes.KeyC.forEach((b) => b.classList.toggle('ligado', j.agachado)); }
+    // Recarga dos ataques (0 = pronto) e falta de carga do cyberdeck
+    const cb = j.combate;
+    slots.forEach(([b, tipo]) => {
+      const K = COMBATE[tipo.toUpperCase()], f = cb.cd[tipo] / K.cd, falta = !!K.carga && j.carga < K.carga;
+      const v = f.toFixed(2);
+      if (b.dataset.cd !== v) { b.dataset.cd = v; b.style.setProperty('--cd', v); b.classList.toggle('pronto', f === 0); }
+      b.classList.toggle('sem-carga', falta);
+      b.disabled = false;
+    });
+    el.combate.hidden = !!j.drone;
+    txt(el.abates, String(cb.abates));
+    txt(el.combo, cb.combo > 1 ? `COMBO x${cb.combo}` : '');
     el.capturar.hidden = !ativo || travado || E_TOQUE;
   }
 
@@ -408,11 +439,21 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
     modoMenu: () => modo,
     alternarMapa() { el.quadro.classList.toggle('grande'); },
     fps(v) { el.fps.hidden = v === null; if (v !== null) txt(el.fps, v + ' FPS'); },
+    // Âncora: retorno de combate no HUD (marcador de acerto, número de dano, botão que "pisca")
+    acerto(d) {
+      el.acerto.className = d.morto ? 'morto' : d.critico ? 'critico' : '';
+      reiniciarAnim(el.acerto, 'ativo');
+      el.dano.textContent = d.morto ? (d.critico ? 'ABATE SILENCIOSO' : 'NEUTRALIZADO') : `-${d.dano}${d.critico ? ' CRÍTICO' : ''}`;
+      el.dano.className = 'gp-dano' + (d.critico ? ' critico' : '') + (d.morto ? ' morto' : '');
+      reiniciarAnim(el.dano, 'ativo');
+      clearTimeout(tDano); tDano = setTimeout(() => el.dano.classList.remove('ativo'), 700);
+    },
+    ataque(tipo) { const b = slots.find(([, t]) => t === tipo)?.[0]; if (b) reiniciarAnim(b, 'usou'); },
     glitch() { el.hud.classList.remove('glitch'); void el.hud.offsetWidth; el.hud.classList.add('glitch'); },
     areaPip() {
       const a = el.pipArea.getBoundingClientRect(), c = canvas.getBoundingClientRect();
       return { x: a.left - c.left, y: c.bottom - a.bottom, w: a.width, h: a.height };
     },
-    destruir() { limpar.forEach((f) => f()); tBoot.forEach(clearTimeout); timers.forEach(clearTimeout); raiz.innerHTML = ''; raiz.classList.remove('gp'); }
+    destruir() { clearTimeout(tDano); limpar.forEach((f) => f()); tBoot.forEach(clearTimeout); timers.forEach(clearTimeout); raiz.innerHTML = ''; raiz.classList.remove('gp'); }
   };
 }

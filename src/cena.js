@@ -321,25 +321,31 @@ export function criarCena(renderer, aj) {
   LASERS.forEach((l) => [0, 1].forEach((s) => caixa(0.06, 0.5, 0.03, mats.escuro, l.x, 0.64, l.y + s * 0.97 + 0.015, emissores)));
 
   // ---------- Âncora: guardas ----------
+  const geoBarra = new THREE.PlaneGeometry(0.34, 0.035);
+  const matHaloVisor = new THREE.SpriteMaterial({ map: brilho, color: '#ff4058', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
+  const matBarraFundo = new THREE.MeshBasicMaterial({ color: '#05070d', transparent: true, opacity: 0.75, depthTest: false });
   function criarGuarda() {
+    // Materiais próprios por guarda: o piscar de dano não pode contaminar os outros
+    const mArm = mats.armadura.clone(), mRoupa = mats.roupa.clone();
     const g = new THREE.Group(), corpo = new THREE.Group(); corpo.scale.setScalar(0.86); g.add(corpo);
     const visor = new THREE.MeshBasicMaterial({ color: hdr('#ff5a6e', 3) });
     const pernas = [-1, 1].map((s) => {
       const p = new THREE.Group(); p.position.set(s * 0.068, 0.44, 0); corpo.add(p);
-      caixa(0.1, 0.44, 0.12, mats.roupa, 0, -0.22, 0, p); caixa(0.108, 0.12, 0.13, mats.armadura, 0, -0.2, 0.006, p); caixa(0.11, 0.06, 0.18, mats.bota, 0, -0.41, 0.025, p);
+      caixa(0.1, 0.44, 0.12, mRoupa, 0, -0.22, 0, p); caixa(0.108, 0.12, 0.13, mArm, 0, -0.2, 0.006, p); caixa(0.11, 0.06, 0.18, mats.bota, 0, -0.41, 0.025, p);
       return p;
     });
-    caixa(0.3, 0.3, 0.17, mats.roupa, 0, 0.6, 0, corpo); caixa(0.32, 0.2, 0.2, mats.armadura, 0, 0.65, 0, corpo);
-    caixa(0.3, 0.05, 0.19, mats.bota, 0, 0.46, 0, corpo); caixa(0.2, 0.22, 0.08, mats.armadura, 0, 0.62, -0.12, corpo);
+    caixa(0.3, 0.3, 0.17, mRoupa, 0, 0.6, 0, corpo); caixa(0.32, 0.2, 0.2, mArm, 0, 0.65, 0, corpo);
+    caixa(0.3, 0.05, 0.19, mats.bota, 0, 0.46, 0, corpo); caixa(0.2, 0.22, 0.08, mArm, 0, 0.62, -0.12, corpo);
     [-0.1, 0, 0.1].forEach((x) => caixa(0.07, 0.07, 0.04, mats.bota, x, 0.51, 0.1, corpo));
     const bracos = [-1, 1].map((s) => {
       const b = new THREE.Group(); b.position.set(s * 0.2, 0.73, 0); corpo.add(b);
-      caixa(0.08, 0.3, 0.09, mats.roupa, 0, -0.14, 0, b); caixa(0.13, 0.09, 0.14, mats.armadura, 0, 0.005, 0, b);
+      caixa(0.08, 0.3, 0.09, mRoupa, 0, -0.14, 0, b); caixa(0.13, 0.09, 0.14, mArm, 0, 0.005, 0, b);
       return b;
     });
     const cabeca = new THREE.Group(); cabeca.position.set(0, 0.86, 0); corpo.add(cabeca);
-    const elmo = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), mats.armadura); elmo.scale.set(1, 1.12, 1.12); elmo.castShadow = true; cabeca.add(elmo);
+    const elmo = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), mArm); elmo.scale.set(1, 1.12, 1.12); elmo.castShadow = true; cabeca.add(elmo);
     caixa(0.15, 0.035, 0.03, visor, 0, 0.012, 0.097, cabeca).castShadow = false;
+    const halo = new THREE.Sprite(matHaloVisor); halo.position.set(0, 0.012, 0.13); halo.scale.setScalar(0.32); cabeca.add(halo);
     caixa(0.09, 0.02, 0.02, visor, 0, 0.67, 0.105, corpo).castShadow = false;
     caixa(0.045, 0.06, 0.42, mats.bota, 0.1, 0.56, 0.17, corpo).rotation.y = -0.22;
     // Lanterna: luz real + cone visível
@@ -351,8 +357,13 @@ export function criarCena(renderer, aj) {
     // Contorno da Net-Vision (visível através das paredes)
     const contorno = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.46, 0.84, 0.46)), new THREE.LineBasicMaterial({ color: hdr(COR.vermelho, 2), depthTest: false, transparent: true }));
     contorno.position.y = 0.42; contorno.renderOrder = 10; g.add(contorno);
+    // Barra de vida (aparece só depois do primeiro dano)
+    const barra = new THREE.Group(); barra.position.y = 1.02; barra.visible = false; g.add(barra);
+    const fundoBarra = new THREE.Mesh(geoBarra, matBarraFundo); fundoBarra.renderOrder = 11; barra.add(fundoBarra);
+    const matVida = new THREE.MeshBasicMaterial({ color: hdr(COR.vermelho, 2), depthTest: false, transparent: true });
+    const vida = new THREE.Mesh(geoBarra, matVida); vida.scale.set(0.96, 0.6, 1); vida.position.z = 0.001; vida.renderOrder = 12; barra.add(vida);
     scene.add(g);
-    return { g, pernas, bracos, visor, luz, matCone, contorno, fase: 0, px: 0, pz: 0, cor: new THREE.Color(), leque: criarLeque(COR.verde) };
+    return { g, corpo, mArm, mRoupa, barra, vida, matVida, pernas, bracos, visor, luz, matCone, contorno, cone, fase: 0, px: 0, pz: 0, cor: new THREE.Color(), leque: criarLeque(COR.verde) };
   }
   // Os corpos são criados sob demanda: a quantidade vem da simulação, não daqui
   const guardas3d = [];
@@ -423,6 +434,42 @@ export function criarCena(renderer, aj) {
   [0, 1, 2, 3].forEach((i) => semSombra(caixa(0.03, 0.014, 0.016, mats.bota, -0.058, -0.03 + i * 0.017, 0.012, deck)));
   const luzDeck = new THREE.PointLight(COR.ciano, 0.12, 1.2, 2); luzDeck.position.set(-0.05, -0.02, -0.1); mao.add(luzDeck);
 
+  // ---------- Âncora: bastão de choque em primeira pessoa e efeitos de golpe ----------
+  const arma = new THREE.Group(); arma.position.set(0.13, -0.1, -0.24); arma.rotation.set(-0.5, -0.15, -0.2); mao.add(arma);
+  const matPonta = new THREE.MeshBasicMaterial({ color: hdr(COR.ciano, 2.2) });
+  semSombra(caixa(0.022, 0.022, 0.15, mats.escuro, 0, 0, 0.03, arma));
+  semSombra(caixa(0.026, 0.026, 0.04, mats.armadura, 0, 0, 0.09, arma));
+  const ponta = semSombra(caixa(0.012, 0.012, 0.13, matPonta, 0, 0, -0.07, arma));
+  const luzArma = new THREE.PointLight(COR.ciano, 0.08, 0.9, 2); luzArma.position.set(0, 0, -0.1); arma.add(luzArma);
+  // Rastro do golpe: arco aditivo preso à câmera (custo de 1 malha)
+  const matArco = new THREE.MeshBasicMaterial({ color: hdr(COR.ciano, 2.4), transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const arco = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.225, 28, 1, -1.0, 2.0), matArco);
+  arco.position.set(0, -0.03, -0.6); arco.renderOrder = 20; arco.visible = false; camera.add(arco);
+  // Traçante do disparo de pulso e anel da onda EMP (reaproveitados)
+  const matTraco = new THREE.LineBasicMaterial({ color: hdr(COR.ciano, 3), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const traco = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), matTraco);
+  traco.frustumCulled = false; traco.visible = false; scene.add(traco);
+  const matEmp = new THREE.MeshBasicMaterial({ color: hdr(COR.ciano, 2), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const anelEmp = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), matEmp);
+  anelEmp.visible = false; anelEmp.renderOrder = 3; scene.add(anelEmp);
+  // Luz de impacto: uma só, fixa (só em Alta/Ultra) — o número de luzes nunca muda, então não há recompilação de shader
+  const luzImpacto = q.sombras ? new THREE.PointLight(COR.ciano, 0, 2.6, 2) : null;
+  if (luzImpacto) scene.add(luzImpacto);
+  // Drops dos guardas: pool fixo de cristais com halo
+  const geoDrop = new THREE.OctahedronGeometry(0.055);
+  const drops3d = Array.from({ length: 8 }, () => {
+    const mat = new THREE.MeshBasicMaterial({ color: hdr(COR.verde, 2.5) });
+    const mesh = new THREE.Mesh(geoDrop, mat); mesh.visible = false;
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilho, color: COR.verde, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+    halo.scale.setScalar(0.42); mesh.add(halo); scene.add(mesh);
+    return { mesh, mat, halo };
+  });
+  const golpe = { tipo: '', t: 9, dur: 1, lado: 1, cor: new THREE.Color(COR.ciano) };
+  const tracoFx = { t: 9 }, empFx = { t: 9, x: 0, y: 0 }, impactoFx = { t: 9 };
+  const COR_ATAQUE = { rapido: COR.ciano, pesado: COR.ambar, disparo: '#7dd3fc', emp: COR.ciano };
+  const DUR_ATAQUE = { rapido: 0.22, pesado: 0.42, disparo: 0.18, emp: 0.4 };
+  const vTmp = new THREE.Vector3();
+
   // ---------- Âncora: partículas ----------
   const particulas = criarParticulas(q.particulas, ALTURA, NEVOA);
   const faiscas = criarFaiscas();
@@ -463,6 +510,44 @@ export function criarCena(renderer, aj) {
       est.tDeck = 0.2;
       deckTela.desenhar(['> NEXUS_NET', j.net ? 'NET-VISION: ON' : 'NET-VISION: OFF', j.hack ? 'SEG: INVADIDA' : 'SEG: ATIVA', `DADOS: ${Math.floor(j.dados)}%`], j.carga, j.alarme ? '#ff5468' : j.net ? '#7dd3fc' : '#34f5d0');
     }
+
+    // Bastão: pose de repouso + animação do último ataque
+    golpe.t += dt;
+    const ga = Math.min(1, golpe.t / golpe.dur), viva = golpe.t < golpe.dur;
+    let rx = -0.5, rz = -0.2, pz = -0.24, py = -0.1;
+    if (viva) {
+      const e = Math.sin(ga * Math.PI);
+      if (golpe.tipo === 'rapido') { rz = -0.2 + golpe.lado * (1.1 - ga * 2.2); rx = -0.5 + e * 0.9; pz = -0.24 - e * 0.06; }
+      else if (golpe.tipo === 'pesado') { rx = ga < 0.35 ? -0.5 - (ga / 0.35) * 0.9 : -1.4 + ((ga - 0.35) / 0.65) * 2.6 * (1 - (ga - 0.35) * 0.6); pz = -0.24 - e * 0.08; py = -0.1 + e * 0.03; }
+      else if (golpe.tipo === 'disparo') { pz = -0.24 + e * 0.05; rx = -0.5 + e * 0.25; }
+      else { py = -0.1 + e * 0.05; rx = -0.5 - e * 0.6; }
+    }
+    arma.visible = !j.drone;
+    arma.rotation.set(rx, -0.15, rz); arma.position.set(0.13, py, pz);
+    const carga = viva ? 1 - ga : 0;
+    matPonta.color.copy(golpe.cor).multiplyScalar(2 + carga * 4 + Math.sin(t * 30) * 0.3 * carga);
+    luzArma.intensity = 0.08 + carga * 0.5; luzArma.color.copy(golpe.cor);
+    arco.visible = viva && (golpe.tipo === 'rapido' || golpe.tipo === 'pesado');
+    if (arco.visible) {
+      matArco.opacity = Math.sin(ga * Math.PI) * (golpe.tipo === "pesado" ? 0.75 : 0.5);
+      matArco.color.copy(golpe.cor).multiplyScalar(2.4);
+      arco.rotation.set(0, 0, golpe.tipo === 'pesado' ? -Math.PI / 2 + (1 - ga) * 0.6 : golpe.lado * (0.4 - ga * 0.8));
+      arco.scale.setScalar(golpe.tipo === 'pesado' ? 1.25 : 1);
+    }
+    tracoFx.t += dt; traco.visible = tracoFx.t < 0.14; matTraco.opacity = 1 - tracoFx.t / 0.14;
+    empFx.t += dt; anelEmp.visible = empFx.t < 0.55;
+    if (anelEmp.visible) { const k = empFx.t / 0.55; anelEmp.position.set(empFx.x, 0.03, empFx.y); anelEmp.scale.setScalar(0.2 + k * 3); matEmp.opacity = (1 - k) * 0.9; }
+    impactoFx.t += dt;
+    if (luzImpacto) luzImpacto.intensity = Math.max(0, 1 - impactoFx.t / 0.15) * 3.5;
+    // Drops
+    drops3d.forEach((d, i) => {
+      const o = m.drops[i]; d.mesh.visible = !!o;
+      if (!o) return;
+      const cor = o.tipo === 'isca' ? '#ffd60a' : COR.verde;
+      d.mesh.position.set(o.x, 0.18 + Math.sin(t * 3 + i) * 0.03, o.y); d.mesh.rotation.y = t * 2;
+      d.mat.color.set(cor).multiplyScalar(2.5); d.halo.material.color.set(cor);
+      d.mesh.scale.setScalar(Math.min(1, o.t * 4));
+    });
 
     if ((est.tTela -= dt) <= 0) {
       est.tTela = 0.1;
@@ -524,19 +609,43 @@ export function criarCena(renderer, aj) {
     // Guardas
     guardas.forEach((g, i) => {
       const o = guardas3d[i] || (guardas3d[i] = criarGuarda());
+      // Abatido: tomba, apaga e afunda no piso depois de alguns segundos
+      if (g.morto) {
+        const k = Math.min(1, g.tMorto / 0.5);
+        o.corpo.rotation.set(-k * k * 1.5, 0, 0);
+        o.g.position.set(g.x, -Math.max(0, g.tMorto - 4) * 0.3, g.y);
+        o.g.visible = g.tMorto < 6;
+        o.visor.color.copy(o.cor.set(COR.vermelho)).multiplyScalar(g.tMorto < 0.6 ? (Math.sin(t * 60) > 0 ? 3 : 0.2) : 0.12);
+        o.luz.intensity = 0; o.cone.visible = false; o.contorno.visible = false; o.leque.visible = false; o.barra.visible = false;
+        const f = Math.max(0, 1 - g.tMorto * 2); o.mArm.emissive.setRGB(f * 1.5, f * 0.6, f * 0.3); o.mRoupa.emissive.setRGB(0, 0, 0);
+        return;
+      }
+      o.g.visible = true; o.luz.intensity = 5; o.cone.visible = q.feixes;
+      const choque = g.atordoado > 0;
+      o.corpo.rotation.set(0, 0, choque ? Math.sin(t * 9) * 0.08 : 0);
+      const fl = g.flash / 0.18;
+      o.mArm.emissive.setRGB(fl * 2.4 + (choque ? 0 : 0), fl * 2.4 + (choque ? 0.15 * (Math.sin(t * 40) > 0) : 0), fl * 2.4 + (choque ? 0.35 * (Math.sin(t * 40) > 0) : 0));
+      o.mRoupa.emissive.setScalar(fl * 1.2);
+      o.barra.visible = g.hp < g.hpMax;
+      if (o.barra.visible) {
+        const v = g.hp / g.hpMax;
+        o.vida.scale.x = 0.96 * v; o.vida.position.x = -0.17 * 0.96 * (1 - v);
+        o.matVida.color.set(v > 0.5 ? COR.ambar : COR.vermelho).multiplyScalar(2);
+        o.barra.quaternion.copy(o.g.quaternion).invert().multiply(camera.quaternion);
+      }
       const andou = Math.hypot(g.x - o.px, g.y - o.pz); o.px = g.x; o.pz = g.y;
       o.fase += andou * 13;
       const amp = Math.min(1, andou / Math.max(dt, 0.001) / 0.8) * 0.55;
       o.g.position.set(g.x, Math.abs(Math.sin(o.fase)) * 0.012 * amp, g.y); o.g.rotation.y = Math.PI / 2 - g.a;
       o.pernas[0].rotation.x = Math.sin(o.fase) * amp; o.pernas[1].rotation.x = -Math.sin(o.fase) * amp;
       o.bracos[0].rotation.x = -Math.sin(o.fase) * amp * 0.5 - 0.5; o.bracos[1].rotation.x = -0.9;
-      const cor = g.viu ? COR.vermelho : g.alvo ? '#fbbf24' : '#ff5a6e';
+      const cor = choque ? (Math.sin(t * 25) > 0 ? COR.ciano : '#223') : g.recuo > 0 ? COR.ambar : g.viu ? COR.vermelho : g.alvo ? '#fbbf24' : '#ff5a6e';
       o.visor.color.copy(o.cor.set(cor)).multiplyScalar(3);
       o.luz.color.set(g.viu ? '#ff5a5a' : g.alvo ? '#ffd27a' : '#ffe7c2');
       o.matCone.uniforms.uCor.value.copy(o.luz.color);
       const mostrar = j.net || g.marcado > 0;
       o.contorno.visible = mostrar;
-      const verCone = j.net || g.viu;
+      const verCone = !choque && (j.net || g.viu);
       o.leque.visible = verCone;
       if (verCone) atualizarLeque(o.leque, g, 0.6, 3.5, g.viu ? COR.vermelho : g.alvo ? '#fbbf24' : COR.verde, j.net ? 0.3 : 0.18);
     });
@@ -581,8 +690,26 @@ export function criarCena(renderer, aj) {
     reset() {
       Object.assign(est, { alarme: 0, escuro: 0, roll: 0, fov: aj.fov, swayX: 0, swayY: 0, pulso: 0, tLuz: 0, tDeck: 0, tTela: 0 });
       faiscas.reset(); guardas3d.forEach((g) => { g.fase = 0; g.px = g.pz = 0; });
+      golpe.t = tracoFx.t = empFx.t = impactoFx.t = 9;
     },
     faisca: (x, h, y, cor, n) => faiscas.rajada(x, h, y, cor, n),
+    // Âncora: retorno visual de ataques (chamado pelo laço ao receber 'ataque' e 'golpe')
+    golpe(d) {
+      golpe.tipo = d.tipo; golpe.t = 0; golpe.dur = DUR_ATAQUE[d.tipo] || 0.3; golpe.cor.set(COR_ATAQUE[d.tipo] || COR.ciano);
+      if (d.tipo === 'rapido') golpe.lado = d.combo % 2 ? 1 : -1;
+      if (d.tipo === 'disparo' && d.ponto) {
+        arma.updateWorldMatrix(true, false); ponta.getWorldPosition(vTmp);
+        const p = traco.geometry.attributes.position; p.setXYZ(0, vTmp.x, vTmp.y, vTmp.z); p.setXYZ(1, d.ponto.x, 0.55, d.ponto.y); p.needsUpdate = true;
+        tracoFx.t = 0;
+        if (!d.acertos) faiscas.rajada(d.ponto.x, 0.55, d.ponto.y, '#7dd3fc', 10);
+      }
+      if (d.tipo === 'emp') { empFx.t = 0; empFx.x = d.x; empFx.y = d.y; faiscas.rajada(d.x, 0.4, d.y, COR.ciano, 40); }
+    },
+    impacto(d) {
+      const cor = d.morto ? COR.vermelho : d.critico ? COR.magenta : d.tipo === 'pesado' ? COR.ambar : COR.ciano;
+      faiscas.rajada(d.x, 0.6, d.y, cor, d.morto ? 46 : d.critico ? 30 : 18);
+      if (luzImpacto) { luzImpacto.position.set(d.x, 0.7, d.y); luzImpacto.color.set(cor); impactoFx.t = 0; }
+    },
     tamanho(w, h) {
       camera.aspect = w / h; camera.updateProjectionMatrix();
       particulas.u.uEscala.value = h * renderer.getPixelRatio();

@@ -29,7 +29,9 @@ export function iniciarJogo(raiz, opcoes = {}) {
   // Âncora: entrada analógica do celular (joystick virtual), somada ao teclado
   const toque = { frente: 0, lado: 0, corre: false };
   const limparToque = () => { toque.frente = 0; toque.lado = 0; toque.corre = false; };
-  const fx = { tremor: 0, pulso: 0, glitch: 0, dano: 0, net: 0, drone: 0, dGiro: 0, dPitch: 0 };
+  const fx = { tremor: 0, pulso: 0, glitch: 0, dano: 0, net: 0, drone: 0, dGiro: 0, dPitch: 0, hitstop: 0, impacto: 0 };
+  // Âncora: sensação dos golpes — congelamento curto (hitstop) e tremor por tipo
+  const SENTIR = { HITSTOP: 0.055, HITSTOP_FORTE: 0.11, LENTO: 0.08, TREMOR: { rapido: 0.28, pesado: 0.5, disparo: 0.22, emp: 0.45 } };
   const fps = { n: 0, t: 0 };
 
   const ui = criarInterface(raiz, opcoes, aj, {
@@ -98,6 +100,20 @@ export function iniciarJogo(raiz, opcoes = {}) {
       case 'acesso': Som.acesso(); cena.faisca(d.x, 0.7, d.y, '#39ff88', 40); fx.pulso = 1; fx.glitch = 0.6; ui.log('ACESSO CONCEDIDO ao terminal de segurança', 'ok', m.t); break;
       case 'manutencao': Som.acesso(); cena.faisca(d.x, 0.7, d.y, '#ffd166', 40); fx.pulso = 1; ui.log('Hatch de emergência liberada pelo terminal de manutenção', 'ok', m.t); break;
       case 'extraido': Som.extraido(); fx.glitch = 0.6; ui.log('Arquivo Fantasma copiado. Corra para a saída!', 'ok', m.t); break;
+      case 'ataque':
+        Som.golpe(d.tipo); cena.golpe(d); ui.ataque(d.tipo);
+        if (d.tipo === 'pesado' || d.tipo === 'emp') fx.tremor = Math.max(fx.tremor, 0.3);
+        if (d.tipo === 'emp') { fx.pulso = 1; fx.glitch = Math.max(fx.glitch, 0.5); ui.log('Onda EMP disparada', 'ok', m.t); }
+        break;
+      case 'golpe':
+        Som.acerto(d.critico, d.morto); cena.impacto(d); ui.acerto(d);
+        fx.hitstop = Math.max(fx.hitstop, d.morto || d.critico ? SENTIR.HITSTOP_FORTE : SENTIR.HITSTOP);
+        fx.tremor = Math.max(fx.tremor, (SENTIR.TREMOR[d.tipo] || 0.3) + (d.morto ? 0.15 : 0));
+        fx.impacto = d.morto || d.critico ? 1 : 0.6;
+        if (d.morto) ui.log(d.critico ? 'Guarda neutralizado em silêncio' : 'Guarda neutralizado', 'ok', m.t);
+        break;
+      case 'recarga': Som.recarga(); break;
+      case 'coleta': Som.coleta(); cena.faisca(d.x, 0.2, d.y, d.tipo === 'isca' ? '#ffd60a' : '#39ff88', 16); break;
       case 'fim':
         ativo = false; teclas = {}; document.exitPointerLock?.();
         if (d.vitoria) Som.vitoria(); else Som.derrota();
@@ -154,6 +170,12 @@ export function iniciarJogo(raiz, opcoes = {}) {
   ouvir(document, 'visibilitychange', () => { if (document.hidden) { pausar(); Som.suspender(); } });
   ouvir(canvas, 'webglcontextlost', (e) => { e.preventDefault(); pausar(); ui.menu('pausa', 'Renderização interrompida', 'A placa de vídeo perdeu a conexão. Recarregue a página para continuar.'); });
   ouvir(canvas, 'click', () => { if (ativo) travar(); });
+  // Âncora: mouse capturado — botão esquerdo = golpe rápido, direito = golpe pesado
+  ouvir(canvas, 'mousedown', (e) => {
+    if (!ativo || !travado) return;
+    if (e.button === 0) apertar('KeyF'); else if (e.button === 2) apertar('KeyR');
+  });
+  ouvir(canvas, 'contextmenu', (e) => e.preventDefault());
   ouvir(document, 'pointerlockchange', () => {
     const agora = document.pointerLockElement === canvas;
     if (travado && !agora && ativo) pausar();   // Esc solta o mouse: vira pausa
@@ -175,7 +197,10 @@ export function iniciarJogo(raiz, opcoes = {}) {
       const tecla = (...k) => (k.some((n) => teclas[n]) ? 1 : 0), r = ritmo(m);
       const cl = (v) => Math.max(-1, Math.min(1, v));
       dG = mouse.x + (tecla('ArrowRight') - tecla('ArrowLeft')) * 2.2 * dt; dP = mouse.y;
-      atualizar(m, dt * r, {
+      // Hitstop: a simulação quase congela por alguns centésimos após um acerto
+      const lento = fx.hitstop > 0 ? SENTIR.LENTO : 1;
+      fx.hitstop = Math.max(0, fx.hitstop - dt);
+      atualizar(m, dt * r * lento, {
         frente: cl(tecla('KeyW', 'ArrowUp') - tecla('KeyS', 'ArrowDown') + toque.frente),
         lado: cl(tecla('KeyD') - tecla('KeyA') + toque.lado),
         corre: !!(teclas.ShiftLeft || teclas.ShiftRight) || toque.corre,
@@ -186,6 +211,7 @@ export function iniciarJogo(raiz, opcoes = {}) {
     fx.tremor = Math.max(j.alarme && ativo ? 0.22 : 0, fx.tremor - dt * 1.8);
     fx.glitch = Math.max(0, fx.glitch - dt * 2.4);
     fx.pulso = Math.max(0, fx.pulso - dt * 5);
+    fx.impacto = Math.max(0, fx.impacto - dt * 6);
     fx.dano = Math.max(0, Math.min(1, fx.dano + (j.visto ? 3 : -2) * dt));
     fx.net += ((j.net ? 1 : 0) - fx.net) * (1 - Math.exp(-12 * dt));
     fx.drone += ((j.drone ? 1 : 0) - fx.drone) * (1 - Math.exp(-12 * dt));
@@ -196,9 +222,9 @@ export function iniciarJogo(raiz, opcoes = {}) {
     if (dt > 0) cena.atualizar(m, dt, tReal, fx);
     const u = pos.u;
     u.uT.value = tReal % 1000; u.uAberr.value = 0.0016 + fx.dano * 0.004; u.uGrao.value = aj.grao ? 0.014 : 0;
-    u.uGlitch.value = fx.glitch; u.uNet.value = fx.net; u.uDrone.value = fx.drone; u.uDano.value = fx.dano;
+    u.uGlitch.value = fx.glitch; u.uNet.value = fx.net; u.uDrone.value = fx.drone; u.uDano.value = fx.dano; u.uImpacto.value = fx.impacto;
     u.uAlarme.value = j.alarme ? 0.6 + 0.4 * Math.sin(tReal * 8) : 0;
-    pos.bloom.enabled = aj.bloom; pos.bloom.strength = 0.6 + fx.net * 0.25 + fx.pulso * 0.5;
+    pos.bloom.enabled = aj.bloom; pos.bloom.strength = 0.6 + fx.net * 0.25 + fx.pulso * 0.5 + fx.impacto * 0.35;
     pos.render(dt);
     if (j.pip && ativo) {
       cena.renderPip(j.pip.cam, ui.areaPip());
