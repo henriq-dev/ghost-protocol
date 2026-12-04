@@ -46,6 +46,23 @@ NOVIDADES DA v1.0
   - Oclusão de ambiente (cantos e encontros mais escuros)
   - Telas dos consoles animadas, que reagem ao alarme, ao hack e ao corte de energia
 
+NOVIDADES DA v1.1
+  - Tela final com nota S–D, pontos, tempo, detecção máxima, vezes visto, hacks,
+    iscas, alarme e recorde salvo no navegador
+  - Novo setor ao sul: Nível de Manutenção, ligado ao resto do setor por um túnel
+  - Terminal de manutenção (M): libera a hatch de emergência
+  - 2ª saída (Z): sai pela hatch quando o arquivo já estiver extraído
+  - Quarta parede por zona, com cor e neon próprios, e mais uma ronda e uma câmera
+  - Ronda da ala oeste ajustada para não enxergar o ponto inicial
+
+NOVIDADES DA v1.2
+  - Controles de celular: joystick virtual à esquerda para mover, arrastar o dedo
+    pela tela para olhar, e uma grade de ações à direita (usar, correr, agachar,
+    net, drone, isca, mapa, som, pausa)
+  - Ativados sozinhos em telas de toque ou estreitas; no PC continuam teclado e mouse
+  - No celular o jogo não pede captura de mouse (isso só existe no PC)
+NOVO (Etapa 4): controles de toque — joystick virtual, arrastar para olhar e botões de ação.
+
 PARA ALTERAR O CÓDIGO (opcional, requer Node.js)
   npm install
   npm run build      -> gera game.js de novo
