@@ -8,6 +8,7 @@ import { criarInterface } from './interface.js';
 
 const PADRAO = { qualidade: 'alta', sens: 1, fov: 72, volume: 0.8, bloom: true, grao: true, bob: true, fps: false };
 const SENS_MOUSE = 0.0022;   // radianos por pixel com sensibilidade 1
+const SENS_TOQUE = 0.0038;   // radianos por pixel arrastado na tela
 
 export function iniciarJogo(raiz, opcoes = {}) {
   let salvo = {};
@@ -18,16 +19,29 @@ export function iniciarJogo(raiz, opcoes = {}) {
     aj[k] = Number.isFinite(aj[k]) ? Math.max(min, Math.min(max, aj[k])) : PADRAO[k];
   const guardar = () => { try { localStorage.setItem('ghost-ajustes', JSON.stringify(aj)); } catch { /* ignora */ } };
   Som.volume = aj.volume;
+  // Âncora: em telas de toque o olhar vem do arrastar do dedo — nunca da captura do mouse (pointer lock)
+  const E_TOQUE = window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 860;
+  if (E_TOQUE) raiz.dataset.toque = '1';
 
   let destruido = false, acumulado = 0, hudTempo = 0;
   let m, cena, pos, ativo = false, raf = 0, antes = 0, teclas = {}, travado = false, tLaser = 0, pronto = false;
   const mouse = { x: 0, y: 0 };
+  // Âncora: entrada analógica do celular (joystick virtual), somada ao teclado
+  const toque = { frente: 0, lado: 0, corre: false };
+  const limparToque = () => { toque.frente = 0; toque.lado = 0; toque.corre = false; };
   const fx = { tremor: 0, pulso: 0, glitch: 0, dano: 0, net: 0, drone: 0, dGiro: 0, dPitch: 0 };
   const fps = { n: 0, t: 0 };
 
   const ui = criarInterface(raiz, opcoes, aj, {
     comecar, som: (n) => Som[n]?.(), nota: (n) => Som.nota(n),
     tecla(k, baixo) { if (baixo) apertar(k); if (ativo && baixo) teclas[k] = true; else teclas[k] = false; },
+    toque(k, v) { if (ativo) toque[k] = v; },
+    olhar(dx, dy) {
+      if (!ativo) return;
+      const lim = (v) => Math.max(-120, Math.min(120, v));   // descarta saltos espúrios do dedo
+      mouse.x += lim(dx) * SENS_TOQUE * aj.sens;
+      mouse.y -= lim(dy) * SENS_TOQUE * aj.sens;
+    },
     ajuste(k, v) {
       aj[k] = v; guardar();
       if (k === 'qualidade') montar();
@@ -82,6 +96,7 @@ export function iniciarJogo(raiz, opcoes = {}) {
       case 'blecaute': Som.blecaute(); cena.faisca(d.x, 0.7, d.y, '#ffd60a', 44); fx.glitch = 0.9; fx.tremor = 0.6; fx.pulso = 1; ui.log('Energia cortada: câmeras e lasers fora por 20 s', 'ok', m.t); break;
       case 'terminal': ativo = false; teclas = {}; document.exitPointerLock?.(); Som.clique(); ui.abrirTerminal(); break;
       case 'acesso': Som.acesso(); cena.faisca(d.x, 0.7, d.y, '#39ff88', 40); fx.pulso = 1; fx.glitch = 0.6; ui.log('ACESSO CONCEDIDO ao terminal de segurança', 'ok', m.t); break;
+      case 'manutencao': Som.acesso(); cena.faisca(d.x, 0.7, d.y, '#ffd166', 40); fx.pulso = 1; ui.log('Hatch de emergência liberada pelo terminal de manutenção', 'ok', m.t); break;
       case 'extraido': Som.extraido(); fx.glitch = 0.6; ui.log('Arquivo Fantasma copiado. Corra para a saída!', 'ok', m.t); break;
       case 'fim':
         ativo = false; teclas = {}; document.exitPointerLock?.();
@@ -92,7 +107,7 @@ export function iniciarJogo(raiz, opcoes = {}) {
   }
 
   // Âncora: fluxo (começar, pausar, retomar)
-  const travar = () => { try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* sem captura */ } };
+  const travar = () => { if (E_TOQUE) return; try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* sem captura */ } };
   function comecar(novo) {
     if (!renderer || !cena || destruido) return;
     Som.ligar();
@@ -103,14 +118,14 @@ export function iniciarJogo(raiz, opcoes = {}) {
       cena.reset(); Som.reset();
       m = criarMissao(emitir); ui.limparLog(); ui.log('Infiltração iniciada · Setor 07', '', 0); }
     antes = performance.now(); acumulado = 0;
-    ui.esconderMenu(); ativo = true; teclas = {}; mouse.x = mouse.y = 0; travar();
+    ui.esconderMenu(); ativo = true; teclas = {}; mouse.x = mouse.y = 0; limparToque(); travar();
   }
   function pausar() {
     if (!ativo) return;
-    ativo = false; teclas = {}; document.exitPointerLock?.();
+    ativo = false; teclas = {}; limparToque(); document.exitPointerLock?.();
     ui.menu('pausa', 'Pausado', 'A missão está suspensa.');
   }
-  function retomar() { if (m.fim || destruido) return; antes = performance.now(); acumulado = 0; ativo = true; teclas = {}; mouse.x = mouse.y = 0; Som.ligar(); travar(); }
+  function retomar() { if (m.fim || destruido) return; antes = performance.now(); acumulado = 0; ativo = true; teclas = {}; mouse.x = mouse.y = 0; limparToque(); Som.ligar(); travar(); }
 
   function apertar(k) {
     if (ui.terminalAberto()) { ui.teclaTerminal(k); return; }
@@ -158,10 +173,13 @@ export function iniciarJogo(raiz, opcoes = {}) {
     let dG = 0, dP = 0;
     if (ativo && dt > 0) {
       const tecla = (...k) => (k.some((n) => teclas[n]) ? 1 : 0), r = ritmo(m);
+      const cl = (v) => Math.max(-1, Math.min(1, v));
       dG = mouse.x + (tecla('ArrowRight') - tecla('ArrowLeft')) * 2.2 * dt; dP = mouse.y;
       atualizar(m, dt * r, {
-        frente: tecla('KeyW', 'ArrowUp') - tecla('KeyS', 'ArrowDown'), lado: tecla('KeyD') - tecla('KeyA'),
-        corre: !!(teclas.ShiftLeft || teclas.ShiftRight), giro: dG, pitch: dP
+        frente: cl(tecla('KeyW', 'ArrowUp') - tecla('KeyS', 'ArrowDown') + toque.frente),
+        lado: cl(tecla('KeyD') - tecla('KeyA') + toque.lado),
+        corre: !!(teclas.ShiftLeft || teclas.ShiftRight) || toque.corre,
+        giro: dG, pitch: dP
       });
     }
     if (dt > 0) mouse.x = mouse.y = 0;
@@ -223,6 +241,7 @@ export function iniciarJogo(raiz, opcoes = {}) {
   // Ganchos de depuração (console do navegador): __ghost.sim(2, { frente: 1 }), __ghost.tp(x, y, a)
   window.__ghost = {
     get m() { return m; }, get ativo() { return ativo; }, get recursos() { return renderer.info.memory; }, aj, fx, comecar, acao: (k) => apertar(k),
+    get estado() { return { ativo, travado, toque: { ...toque }, teclas: Object.keys(teclas).filter((k) => teclas[k]) }; },
     sim(seg, ent = {}) { for (let t = 0; t < seg && ativo; t += 1 / 60) atualizar(m, 1 / 60, { frente: 0, lado: 0, corre: false, giro: 0, pitch: 0, ...ent }); },
     tp(x, y, a = m.j.a, p = 0) { Object.assign(m.j, { x, y, a, p, vx: 0, vy: 0 }); }
   };

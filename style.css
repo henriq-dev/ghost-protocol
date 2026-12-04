@@ -180,9 +180,25 @@
 .gp-teclas button:active { transform: translateY(2px); }
 .gp-teclas button.ligado { color: var(--gp-tone-29); background: var(--ciano); border-color: var(--ciano); box-shadow: 0 0 16px var(--gp-tone-30); }
 .gp-teclas button.ligado kbd { color: var(--gp-tone-29); border-color: var(--gp-tone-31); }
-.gp-toque { display: none; position: absolute; right: 22px; bottom: 22px; grid-template-columns: repeat(3, 52px); gap: 6px; }
-.gp-toque button { height: 52px; background: var(--vidro); border: 1px solid var(--linha); font-size: 18px; }
-@media (pointer: coarse) { .gp-toque { display: grid; } }
+/* Âncora: controles de toque — joystick à esquerda, arrastar para olhar, ações à direita */
+.gp-toque { display: none; position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.gp-olhar { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+.gp-joio { position: absolute; left: 20px; bottom: 20px; width: 132px; height: 132px; border-radius: 50%;
+  background: var(--vidro); border: 1px solid var(--linha); pointer-events: auto; touch-action: none;
+  display: grid; place-items: center; }
+.gp-joio i { width: 56px; height: 56px; border-radius: 50%; display: block; background: var(--gp-tone-22);
+  border: 1px solid var(--ciano); box-shadow: 0 0 14px var(--gp-tone-30); }
+.gp-acoes { position: absolute; right: 16px; bottom: 16px; display: grid; grid-template-columns: repeat(3, 58px);
+  gap: 8px; pointer-events: auto; }
+.gp-acoes button { height: 58px; display: grid; place-items: center; align-content: center; gap: 2px;
+  background: var(--vidro); border: 1px solid var(--linha); color: var(--ciano); font-size: 17px; touch-action: none; }
+.gp-acoes button small { font: 600 8px var(--mono); letter-spacing: .5px; opacity: .7; }
+.gp-acoes button:active { background: var(--ciano); color: var(--gp-tone-29); }
+.gp-acoes .gp-usar { border-color: var(--verde); color: var(--verde); }
+.gp-acoes .gp-usar:active { background: var(--verde); color: var(--gp-tone-29); }
+@media (pointer: coarse), (max-width: 860px) { .gp-toque { display: block; } .gp-teclas { display: none; } }
+[data-toque] .gp-toque { display: block; } [data-toque] .gp-teclas { display: none; }
+[data-toque] .gp-acao { bottom: 172px; left: auto; right: 10px; transform: none; max-width: 210px; text-align: right; }   /* acima da grade de ações, à direita */
 .gp-fps { position: absolute; right: 22px; bottom: 22px; font: 11px var(--mono); color: var(--verde); }
 
 /* Estados do HUD */
@@ -274,7 +290,7 @@
 .gp button:focus-visible, .gp select:focus-visible, .gp input:focus-visible { outline:2px solid var(--ciano); outline-offset:4px; }
 @media(min-width:1400px) { .gp-menu-caixa { width:640px; gap:26px; } .gp-titulo { font-size:88px; } }
 @media(max-height:780px) and (min-width:721px) { .gp-menu { padding-top:85px; padding-bottom:65px; align-content:start; } .gp-menu-caixa { gap:14px; } .gp-titulo { font-size:62px; } .gp-colunas { padding-top:14px; } .gp-botoes { margin:4px 0; } }
-@media(max-width:720px) { .gp-menu { padding:95px 24px 80px; align-content:start; background:linear-gradient(90deg,var(--gp-tone-54),var(--gp-tone-55)),var(--gp-fundo,none) 60% center/cover; } .gp-menu-caixa { gap:18px; } .gp-titulo { font-size:44px; } .gp-identidade { left:24px; right:24px; font-size:9px; } .gp-classificacao { font-size:9px; gap:8px; } .gp-texto { font-size:15px; } .gp-sub { font-size:10px; } .gp-colunas { grid-template-columns:1fr; gap:24px; } .gp-controles { grid-template-columns:105px 1fr; } .gp-rodape { position:static; margin-top:32px; gap:18px; flex-wrap:wrap; font-size:9px; } .gp-rodape span:last-child { display:none; } .gp-topo { width:170px; top:12px; left:12px; transform:none; } .gp-topo-linha { font-size:8px; } .gp-topo strong { font-size:9px; letter-spacing:0; } .gp-objetivos { top:90px; left:12px; width:185px; font-size:12px; } .gp-objetivos h2 { font-size:9px; letter-spacing:0; } .gp-mapa { right:12px; top:12px; width:155px; padding:8px; } .gp-mapa.grande { width:calc(100% - 24px); } .gp-mapa figcaption { font-size:8px; letter-spacing:0; } .gp-status { left:12px; bottom:120px; width:180px; font-size:9px; } .gp-status > div { grid-template-columns:64px 1fr 32px; gap:4px; } .gp-teclas { bottom:20px; display:grid; grid-template-columns:repeat(4,1fr); width:calc(100% - 24px); gap:4px; } .gp-teclas button { font-size:10px; padding:6px 4px; } .gp-toque { bottom:125px; right:12px; grid-template-columns:repeat(3,40px); gap:3px; } .gp-toque button { height:40px; } .gp-aviso { top:240px; font-size:12px; } .gp-radial { left:calc(50% - 110px); top:65%; width:220px; } .gp-pip { right:12px; top:200px; width:160px; } .gp-pip figcaption { font-size:8px; letter-spacing:0; } .gp-capturar { font-size:9px; width:90%; text-align:center; letter-spacing:0; } }
+@media(max-width:720px) { .gp-menu { padding:95px 24px 80px; align-content:start; background:linear-gradient(90deg,var(--gp-tone-54),var(--gp-tone-55)),var(--gp-fundo,none) 60% center/cover; } .gp-menu-caixa { gap:18px; } .gp-titulo { font-size:44px; } .gp-identidade { left:24px; right:24px; font-size:9px; } .gp-classificacao { font-size:9px; gap:8px; } .gp-texto { font-size:15px; } .gp-sub { font-size:10px; } .gp-colunas { grid-template-columns:1fr; gap:24px; } .gp-controles { grid-template-columns:105px 1fr; } .gp-rodape { position:static; margin-top:32px; gap:18px; flex-wrap:wrap; font-size:9px; } .gp-rodape span:last-child { display:none; } .gp-topo { width:170px; top:12px; left:12px; transform:none; } .gp-topo-linha { font-size:8px; } .gp-topo strong { font-size:9px; letter-spacing:0; } .gp-objetivos { top:90px; left:12px; width:185px; font-size:12px; } .gp-objetivos h2 { font-size:9px; letter-spacing:0; } .gp-mapa { right:12px; top:12px; width:155px; padding:8px; } .gp-mapa.grande { width:calc(100% - 24px); } .gp-mapa figcaption { font-size:8px; letter-spacing:0; } .gp-status { left:12px; bottom:150px; width:180px; font-size:9px; } .gp-status > div { grid-template-columns:64px 1fr 32px; gap:4px; } .gp-teclas { bottom:20px; display:grid; grid-template-columns:repeat(4,1fr); width:calc(100% - 24px); gap:4px; } .gp-teclas button { font-size:10px; padding:6px 4px; } .gp-joio { left:12px; bottom:12px; width:112px; height:112px; } .gp-joio i { width:48px; height:48px; } .gp-acoes { right:10px; bottom:10px; grid-template-columns:repeat(3,48px); gap:5px; } .gp-acoes button { height:48px; font-size:15px; } .gp-aviso { top:240px; font-size:12px; } .gp-radial { left:calc(50% - 110px); top:65%; width:220px; } .gp-pip { right:12px; top:200px; width:160px; } .gp-pip figcaption { font-size:8px; letter-spacing:0; } .gp-capturar { font-size:9px; width:90%; text-align:center; letter-spacing:0; } }
 
 /* Tela final */
 .gp-resultado { width:100%; display:grid; gap:16px; border:1px solid var(--linha); padding:18px; background:rgba(4,10,14,.55); animation:gp-entra .5s .15s backwards; }

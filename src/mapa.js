@@ -1,5 +1,6 @@
-// Âncora: planta do Setor 07 e geometria da grade (sem dependências: usado pela simulação e pela cena)
+// Âncora: planta do Setor 07 e do Nível de Manutenção (sem dependências: usado pela simulação e pela cena)
 // # parede · K rack de servidores · S início · T terminal · P energia · D núcleo de dados · X saída
+// M terminal de manutenção · Z saída de emergência (2ª saída)
 export const PLANTA = [
   '#########################KKKKKK#####',
   '##########################..T.######',
@@ -16,6 +17,13 @@ export const PLANTA = [
   '#..##.......#.###.##..###.#.########',
   '#S................##..###.#.########',
   '#..#####..##########........########',
+  '########################.###########',
+  '################.........###########',
+  '####...............................#',
+  '#####........#####.#######.........#',
+  '#####.....#..##........###...#.....#',
+  '#####........##.....#..###.....#..Z#',
+  '#####...M....##........###.........#',
   '####################################'
 ];
 export const LARG = PLANTA[0].length;
@@ -24,9 +32,26 @@ export const ALT = PLANTA.length;
 // Feixes de laser: posição x e a célula y que atravessam
 export const LASERS = [{ x: 8.5, y: 9 }, { x: 31.5, y: 6 }];
 
+// Âncora: rondas fixas (a da ala oeste não desce até a linha 13, para não enxergar o ponto inicial)
+export const ROTAS = [
+  [[17.5, 6.5], [5.5, 6.5]],
+  [[5.5, 9.5], [11.5, 9.5], [11.5, 13.5], [8.5, 13.5], [8.5, 11.5], [5.5, 11.5]],
+  [[20.5, 3.5], [28.5, 3.5]],
+  [[25.5, 10.5], [25.5, 14.5], [20.5, 14.5], [20.5, 10.5]],
+  [[29.5, 11.5], [33.5, 11.5], [33.5, 6.5], [29.5, 6.5]],
+  [[6.5, 17.5], [30.5, 17.5]],
+  [[27.5, 21.5], [33.5, 21.5]]
+];
+
+// Âncora: câmeras de segurança (as duas primeiras caem com o hack do terminal de segurança)
+export const CAMERAS = [
+  { x: 26.1, y: 1.1, base: 0.8 }, { x: 24.9, y: 6.1, base: 2.9 }, { x: 10.9, y: 4.1, base: 2.5 },
+  { x: 16.9, y: 9.1, base: 3.14 }, { x: 34.9, y: 11.9, base: -2.6 }, { x: 30.5, y: 18.5, base: 1.57 }
+];
+
 export const PONTOS = {};
 PLANTA.forEach((linha, y) => [...linha].forEach((ch, x) => {
-  if ('STPDX'.includes(ch)) PONTOS[ch] = { x: x + 0.5, y: y + 0.5 };
+  if ('STPDXMZ'.includes(ch)) PONTOS[ch] = { x: x + 0.5, y: y + 0.5 };
 }));
 
 export const celula = (x, y) => (PLANTA[Math.floor(y)] || '')[Math.floor(x)] || '#';

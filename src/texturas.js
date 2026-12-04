@@ -46,11 +46,12 @@ function pintor(S) {
   };
 }
 
-// Âncora: paredes — três variações por zona (0 corredores · 1 área técnica · 2 núcleo), com cor e relevo
+// Âncora: paredes — quatro variações por zona (0 corredores · 1 área técnica · 2 núcleo · 3 manutenção), com cor e relevo
 const PAREDES = [
   { topo: '#55687f', meio: '#4a5c74', base: '#33425a', faixa: '#1b2533', painel: '#2c3a4e', aviso: '#d6a80a55', rotulo: 'S07 · CORREDOR', linhas: '#7dd3fc33' },
   { topo: '#4f6a6b', meio: '#40595c', base: '#2a3f43', faixa: '#16272a', painel: '#263a3d', aviso: '#e2e8f033', rotulo: 'S07 · TÉCNICA', linhas: '#39ff8833' },
-  { topo: '#5a5682', meio: '#4a466f', base: '#302d52', faixa: '#1c1a33', painel: '#2d2a4a', aviso: '#ff2bd644', rotulo: 'S07 · NÚCLEO', linhas: '#c084fc44' }
+  { topo: '#5a5682', meio: '#4a466f', base: '#302d52', faixa: '#1c1a33', painel: '#2d2a4a', aviso: '#ff2bd644', rotulo: 'S07 · NÚCLEO', linhas: '#c084fc44' },
+  { topo: '#6d5a41', meio: '#5c4a35', base: '#3d2f22', faixa: '#241a11', painel: '#443526', aviso: '#fb923c66', rotulo: 'S07 · MANUTENÇÃO', linhas: '#fb923c44' }
 ];
 export function texParede(variante = 0, S = 512) {
   const v = PAREDES[variante], p = pintor(S), { g, b, R, C, L } = p;

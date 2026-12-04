@@ -18,6 +18,7 @@ const MODELO = `
       <li>Hackear o terminal de segurança</li>
       <li>Chegar ao núcleo de dados</li>
       <li>Extrair o arquivo</li>
+      <li>Liberar a saída de emergência</li>
       <li>Escapar pela saída</li>
     </ol>
     <div class="gp-log" data-el="log" aria-live="polite"></div>
@@ -29,6 +30,7 @@ const MODELO = `
     <ul>
       <li style="--c:#22d3ee">▲ Você</li><li style="--c:#ff2440">● Guardas</li><li style="--c:#ffd60a">★ Objetivo</li><li style="--c:#22d3ee">■ Câmeras</li>
       <li style="--c:#7dff5a">┅ Rota</li><li style="--c:#ffd60a">T Terminal</li><li style="--c:#fb923c">E Energia</li><li style="--c:#34d399">S Saída</li>
+      <li style="--c:#fb923c">M Manutenção</li><li style="--c:#34d399">Z Emergência</li>
     </ul>
   </figure>
 
@@ -66,9 +68,20 @@ const MODELO = `
     <button type="button" data-k="KeyM"><kbd>M</kbd>Som</button>
     <button type="button" data-k="KeyP"><kbd>P</kbd>Pausa</button>
   </nav>
-  <div class="gp-toque" aria-label="Movimento">
-    <button type="button" data-k="ArrowLeft">⟲</button><button type="button" data-k="KeyW">▲</button><button type="button" data-k="ArrowRight">⟳</button>
-    <button type="button" data-k="KeyA">◀</button><button type="button" data-k="KeyS">▼</button><button type="button" data-k="KeyD">▶</button>
+  <div class="gp-toque" aria-label="Controles de toque">
+    <div class="gp-olhar" data-el="olhar"></div>
+    <div class="gp-joio" data-el="joio"><i></i></div>
+    <div class="gp-acoes">
+      <button type="button" data-k="KeyE" class="gp-usar">E<small>usar</small></button>
+      <button type="button" data-k="ShiftLeft">⚡<small>correr</small></button>
+      <button type="button" data-k="KeyC">⤓<small>agachar</small></button>
+      <button type="button" data-k="KeyV">◉<small>net</small></button>
+      <button type="button" data-k="KeyQ">✈<small>drone</small></button>
+      <button type="button" data-k="KeyG">◎<small>isca</small></button>
+      <button type="button" data-k="KeyN">▦<small>mapa</small></button>
+      <button type="button" data-k="KeyM">♪<small>som</small></button>
+      <button type="button" data-k="KeyP">❚❚<small>pausa</small></button>
+    </div>
   </div>
   <span class="gp-fps" data-el="fps" hidden></span>
 </div>
@@ -118,7 +131,7 @@ const MODELO = `
       </div>
     </div>
   </div>
-  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.0</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
+  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.2</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
 </section>
 
 <section class="gp-terminal" data-el="terminal" hidden>
@@ -134,13 +147,26 @@ const MODELO = `
   </div>
 </section>`;
 
-const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.0 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
+const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.2 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
+
+// Âncora: dica de ação conforme o que estiver ao alcance do jogador
+function dicaAcao(j) {
+  if (j.drone) return '[Q] Voltar ao corpo';
+  if (dist(j, PONTOS.T) < 1.2 && !j.hack) return '[E] Invadir terminal';
+  if (dist(j, PONTOS.P) < 1.2) return '[E] BREACH: cortar a energia';
+  if (dist(j, PONTOS.M) < 1.2) return j.manutencao ? 'Hatch de emergência já liberada' : '[E] Terminal de manutenção: liberar a hatch';
+  if (j.hack && j.dados < 100 && dist(j, PONTOS.D) < 1.2) return 'Mantenha-se no núcleo para extrair';
+  if (dist(j, PONTOS.Z) < 1.2) return j.manutencao ? (j.dados === 100 ? 'Saia pela hatch de emergência' : 'Hatch liberada · falta o arquivo') : 'Hatch travada · use o terminal de manutenção';
+  if (dist(j, PONTOS.X) < 1.2) return j.dados === 100 ? 'Saia pela saída principal' : 'Saída trancada · falta o arquivo';
+  return '';
+}
 
 export function criarInterface(raiz, opcoes, aj, acoes) {
   raiz.classList.add('gp');
   raiz.innerHTML = MODELO;
   if (opcoes.fundoMenu) raiz.style.setProperty('--gp-fundo', `url("${opcoes.fundoMenu}")`);
   const el = Object.fromEntries([...raiz.querySelectorAll('[data-el]')].map((e) => [e.dataset.el, e]));
+  const E_TOQUE = raiz.dataset.toque === '1';   // telas de toque: sem captura de mouse
   const canvas = raiz.querySelector('.gp-tela');
   const cache = new Map();
   const txt = (e, v) => { if (cache.get(e) !== v) { cache.set(e, v); e.textContent = v; } };
@@ -171,6 +197,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
         ${item('Vezes visto', r.vistos, r.vistos > 0)}${item('Hacks', r.hacks)}
         ${item('Iscas usadas', r.iscas + '/3')}${item('Alarme', r.alarme ? 'Sim' : 'Não', r.alarme)}
       </div>
+      ${r.saida ? `<p class="gp-res-recorde">Saída usada: ${r.saida}</p>` : ''}
       ${rec ? `<p class="gp-res-recorde">Recorde: nota ${rec.nota} · ${rec.pontos} pts · ${fmt(rec.tempo)}</p>` : ''}`;
     el.resultado.hidden = false;
   }
@@ -205,6 +232,33 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
     ouvir(b, 'pointerdown', (e) => { e.preventDefault(); acoes.tecla(b.dataset.k, true); });
     for (const t of ['pointerup', 'pointerleave', 'pointercancel']) ouvir(b, t, () => acoes.tecla(b.dataset.k, false));
   });
+
+  // Âncora: joystick virtual (mover) e arrastar pela tela (olhar) — só aparecem em telas de toque
+  const joio = el.joio, olho = el.olhar, knob = joio && joio.querySelector('i');
+  if (joio && olho) {
+    let jId = null, oId = null, ox = 0, oy = 0;
+    const soltar = () => { jId = null; acoes.toque('frente', 0); acoes.toque('lado', 0); if (knob) knob.style.transform = ''; };
+    const mover = (e) => {
+      const r = joio.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const d = Math.hypot(dx, dy), lim = r.width / 2;
+      if (d > lim) { dx *= lim / d; dy *= lim / d; }
+      if (knob) knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      const z = d < lim * 0.22 ? 0 : 1;   // zona morta: o polegar parado não empurra o boneco
+      acoes.toque('lado', (dx / lim) * z); acoes.toque('frente', (-dy / lim) * z);
+    };
+    ouvir(joio, 'pointerdown', (e) => { e.preventDefault(); jId = e.pointerId; try { joio.setPointerCapture(jId); } catch { /* sem captura */ } mover(e); });
+    ouvir(joio, 'pointermove', (e) => { if (e.pointerId === jId) mover(e); });
+    for (const t of ['pointerup', 'pointercancel']) ouvir(joio, t, (e) => { if (e.pointerId === jId) soltar(); });
+
+    const olhar = (e) => {
+      if (e.pointerId !== oId) return;
+      acoes.olhar(e.clientX - ox, e.clientY - oy); ox = e.clientX; oy = e.clientY;
+    };
+    ouvir(olho, 'pointerdown', (e) => { oId = e.pointerId; ox = e.clientX; oy = e.clientY; try { olho.setPointerCapture(oId); } catch { /* sem captura */ } });
+    ouvir(olho, 'pointermove', olhar);
+    for (const t of ['pointerup', 'pointercancel']) ouvir(olho, t, () => { oId = null; });
+  }
 
   // ---------- Âncora: puzzle do terminal (repetir a sequência) ----------
   const nos = [...el.nos.children];
@@ -285,6 +339,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
     rota.forEach((p) => c.lineTo(p.x * ESC, p.y * ESC)); c.stroke(); c.setLineDash([]);
     const icone = (p, t, cor, tam = 12) => { c.fillStyle = cor; c.font = `bold ${tam}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, p.x * ESC, p.y * ESC); };
     icone(PONTOS.D, '★', '#ffd60a', 20); icone(PONTOS.T, 'T', j.hack ? '#34d399' : '#ffd60a'); icone(PONTOS.P, 'E', '#fb923c'); icone(PONTOS.X, 'S', '#34d399');
+    icone(PONTOS.M, 'M', j.manutencao ? '#34d399' : '#fb923c'); icone(PONTOS.Z, 'Z', j.manutencao ? '#34d399' : '#64748b');
     if (j.laser) LASERS.forEach((l) => { c.fillStyle = '#ff2440'; c.fillRect(l.x * ESC - 1, l.y * ESC, 2, ESC); });
     cameras.forEach((k) => {
       c.fillStyle = k.ligada ? '#22d3ee' : '#64748b'; c.fillRect(k.x * ESC - 3, k.y * ESC - 2, 6, 4);
@@ -312,7 +367,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
     if (cache.get('cor') !== cor) { cache.set('cor', cor); raiz.style.setProperty('--alerta', cor); }
     const s = Math.floor(m.t);
     txt(el.relogio, `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`);
-    const feitos = [j.hack, j.hack && j.dados > 0, j.dados === 100, !!m.fim?.vitoria];
+    const feitos = [j.hack, j.hack && j.dados > 0, j.dados === 100, j.manutencao, !!m.fim?.vitoria];
     const atual = feitos.indexOf(false);
     itens.forEach((li, i) => { li.classList.toggle('feito', feitos[i]); li.classList.toggle('atual', i === atual); });
     const aviso = j.tAviso > 0 ? j.aviso : '';
@@ -321,7 +376,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
       avisoAtual = aviso; el.aviso.textContent = aviso; el.aviso.dataset.texto = aviso;
       if (novo) { el.aviso.classList.remove('entra'); void el.aviso.offsetWidth; el.aviso.classList.add('entra'); }
     }
-    txt(el.acao, j.drone ? '[Q] Voltar ao corpo' : dist(j, PONTOS.T) < 1.2 && !j.hack ? '[E] Invadir terminal' : dist(j, PONTOS.P) < 1.2 ? '[E] BREACH: cortar a energia' : j.hack && j.dados < 100 && dist(j, PONTOS.D) < 1.2 ? 'Mantenha-se no núcleo para extrair' : '');
+    txt(el.acao, dicaAcao(j));
     el.carga.style.width = j.carga + '%'; txt(el.cargaTxt, Math.floor(j.carga) + '%');
     el.carga.parentElement.classList.toggle('baixo', j.carga < 50);
     el.bateria.style.width = Math.max(0, j.bateria) + '%'; txt(el.bateriaTxt, Math.ceil(Math.max(0, j.bateria)) + '%');
@@ -342,7 +397,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
       raiz.querySelector('[data-k=KeyQ]').classList.toggle('ligado', !!j.drone);
     }
     raiz.querySelector('[data-k=KeyC]').classList.toggle('ligado', j.agachado);
-    el.capturar.hidden = !ativo || travado;
+    el.capturar.hidden = !ativo || travado || E_TOQUE;
   }
 
   return {

@@ -1,5 +1,5 @@
 // Âncora: regras da missão (furtividade, guardas, câmeras, hacks). Não importa three.js nem o DOM.
-import { PONTOS, LASERS, solido, dist, giro, raio, enxerga, proximoPasso, limitar } from './mapa.js';
+import { PONTOS, LASERS, ROTAS, CAMERAS, solido, dist, giro, raio, enxerga, proximoPasso, limitar } from './mapa.js';
 
 // Âncora: constantes de sensação (game feel) — ajuste aqui
 export const FISICA = {
@@ -17,21 +17,12 @@ export function criarMissao(emitir = () => {}) {
     ...PONTOS.S, a: -Math.PI / 2, p: 0, vx: 0, vy: 0, vel: 0, bob: 0, corre: false, alturaOlho: FISICA.OLHO,
     alerta: 0, calma: 0, agachado: false, net: false, drone: null, bateria: 100, carga: 100, pip: null,
     alvoHack: null, pico: 0, hacks: 0, passo: 0, nivelSom: 0, sirene: 0, iscas: 3, hack: false, dados: 0,
-    escuro: 0, alarme: false, vistos: 0, laser: true, visto: false, aviso: '', tAviso: 0
+    escuro: 0, alarme: false, vistos: 0, laser: true, visto: false, aviso: '', tAviso: 0,
+    manutencao: false, saida: ''
   };
   const guarda = (...rota) => ({ x: rota[0][0], y: rota[0][1], a: 0, rota, i: 1, alvo: null, espera: 0, marcado: 0, viu: false, som: 0 });
-  const guardas = [
-    guarda([17.5, 6.5], [5.5, 6.5]),
-    // Ronda da ala oeste: não desce até a coluna 5 da linha 13, para não enxergar o ponto inicial
-    guarda([5.5, 9.5], [11.5, 9.5], [11.5, 13.5], [8.5, 13.5], [8.5, 11.5], [5.5, 11.5]),
-    guarda([20.5, 3.5], [28.5, 3.5]),
-    guarda([25.5, 10.5], [25.5, 14.5], [20.5, 14.5], [20.5, 10.5]),
-    guarda([29.5, 11.5], [33.5, 11.5], [33.5, 6.5], [29.5, 6.5])
-  ];
-  const cameras = [
-    { x: 26.1, y: 1.1, base: 0.8 }, { x: 24.9, y: 6.1, base: 2.9 }, { x: 10.9, y: 4.1, base: 2.5 },
-    { x: 16.9, y: 9.1, base: 3.14 }, { x: 34.9, y: 11.9, base: -2.6 }
-  ].map((k) => ({ ...k, a: k.base, off: 0, ligada: true, viu: false }));
+  const guardas = ROTAS.map((r) => guarda(...r));
+  const cameras = CAMERAS.map((k) => ({ ...k, a: k.base, off: 0, ligada: true, viu: false }));
   return { j, guardas, cameras, t: 0, fim: null, emitir };
 }
 
@@ -186,7 +177,8 @@ export function atualizar(m, dt, ent) {
   j.nivelSom = nivel;
   if (j.alarme && (j.sirene -= dt) <= 0) { emitir('sirene'); j.sirene = 0.9; }
   if (j.alerta >= 100 && !j.alarme) { j.alarme = true; avisar(m, 'ALARME! Fuja ou será capturado', 5); emitir('alarme'); }
-  if (j.dados === 100 && dist(j, PONTOS.X) < 0.7) terminar(m, 'MISSÃO CUMPRIDA', avaliacao(m), true);
+  if (j.dados === 100 && dist(j, PONTOS.X) < 0.7) { j.saida = 'principal'; terminar(m, 'MISSÃO CUMPRIDA', avaliacao(m), true); }
+  if (j.dados === 100 && j.manutencao && dist(j, PONTOS.Z) < 0.7) { j.saida = 'emergência'; terminar(m, 'MISSÃO CUMPRIDA', avaliacao(m), true); }
 }
 
 function terminar(m, titulo, texto, vitoria) {
@@ -201,7 +193,7 @@ export function resultado(m, vitoria = true) {
   const pontos = !vitoria ? 0 : Math.max(0, Math.round(1000 - Math.max(0, tempo - 120) * 2 - j.pico * 3 - j.vistos * 60 - (j.alarme ? 300 : 0) + Math.min(j.hacks, 5) * 20));
   const nota = !vitoria ? '—' : pontos >= 900 ? 'S' : pontos >= 750 ? 'A' : pontos >= 550 ? 'B' : pontos >= 350 ? 'C' : 'D';
   const estilo = !vitoria ? 'Missão fracassada' : j.alarme ? 'Improviso sob pressão' : j.pico < 30 ? 'Sem vestígios' : j.hacks >= 3 ? 'Especialista em sistemas' : 'Infiltrador';
-  return { tempo, pico: Math.floor(j.pico), vistos: j.vistos, hacks: j.hacks, iscas: 3 - j.iscas, alarme: j.alarme, dados: j.dados, pontos, nota, estilo };
+  return { tempo, pico: Math.floor(j.pico), vistos: j.vistos, hacks: j.hacks, iscas: 3 - j.iscas, alarme: j.alarme, dados: j.dados, saida: j.saida, pontos, nota, estilo };
 }
 
 // Âncora: nota final conforme o estilo de jogo
@@ -244,6 +236,10 @@ export function acao(m, k) {
   if (k === 'KeyE' && !j.drone) {
     if (dist(j, PONTOS.T) < 1.2 && !j.hack) emitir('terminal');
     else if (dist(j, PONTOS.P) < 1.2) { j.escuro = 20; avisar(m, 'BREACH: blecaute por 20 s'); emitir('blecaute', PONTOS.P); }
+    else if (dist(j, PONTOS.M) < 1.2) {
+      if (j.manutencao) avisar(m, 'Hatch de emergência já liberada', 2);
+      else { j.manutencao = true; avisar(m, 'MANUTENÇÃO: hatch de emergência liberada', 4); emitir('manutencao', PONTOS.M); }
+    }
   }
 }
 

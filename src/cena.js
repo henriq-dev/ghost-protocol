@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLANTA, LARG, ALT, LASERS, PONTOS, solido, raio, dist } from './mapa.js';
+import { PLANTA, LARG, ALT, LASERS, PONTOS, CAMERAS, solido, raio, dist } from './mapa.js';
 import { texParede, texParedeNeon, texPiso, texTeto, texRack, criarTelaConsole, texLetreiro, texBrilho, criarTelaDeck } from './texturas.js';
 import { criarParticulas, criarFaiscas } from './efeitos.js';
 
@@ -108,10 +108,10 @@ export function criarCena(renderer, aj) {
   scene.add(hemi);
 
   // ---------- Âncora: materiais ----------
-  // Paredes: uma variação por zona (0 corredores · 1 área técnica · 2 núcleo), cada uma com seu par de neons
-  const zona = (x, y) => (x < 18 ? 0 : y < 6 ? 1 : 2);
+  // Paredes: uma variação por zona (0 corredores · 1 área técnica · 2 núcleo · 3 manutenção), cada uma com seu par de neons
+  const zona = (x, y) => (y >= 15 ? 3 : x < 18 ? 0 : y < 6 ? 1 : 2);
   const neonAlarme = texParedeNeon(COR.vermelho, COR.vermelho);
-  const neons = [[COR.ciano, COR.magenta], [COR.verde, COR.ciano], [COR.roxo, COR.magenta]].map(([a, b]) => texParedeNeon(a, b));
+  const neons = [[COR.ciano, COR.magenta], [COR.verde, COR.ciano], [COR.roxo, COR.magenta], [COR.ambar, '#ffd166']].map(([a, b]) => texParedeNeon(a, b));
   const matParedes = neons.map((neon, i) => {
     const t = texParede(i, q.tex);
     return new THREE.MeshStandardMaterial({ map: t.mapa, normalMap: t.normal, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.55, metalness: 0.65, emissive: '#ffffff', emissiveMap: neon, emissiveIntensity: 1.7 });
@@ -268,6 +268,7 @@ export function criarCena(renderer, aj) {
   }
   const cTerminal = criarConsole(PONTOS.T, COR.ciano, 'SEGURANÇA');
   const cEnergia = criarConsole(PONTOS.P, COR.ambar, 'ENERGIA');
+  const cManutencao = criarConsole(PONTOS.M, '#ffd166', 'MANUTENÇÃO');
 
   // Núcleo de dados: holograma flutuante sobre um emissor no piso
   const nucleo = new THREE.Group(); nucleo.position.set(PONTOS.D.x, 0, PONTOS.D.y); scene.add(nucleo);
@@ -279,22 +280,27 @@ export function criarCena(renderer, aj) {
   const rotNucleo = letreiro('ARQUIVO FANTASMA', COR.roxo, 0.8, false); rotNucleo.position.y = 1.14; nucleo.add(rotNucleo);
   const luzNucleo = new THREE.PointLight(COR.roxo, 2.2, 4.5, 1.8); luzNucleo.position.y = 0.8; nucleo.add(luzNucleo);
 
-  // Saída
-  const fs = fixarNaParede(PONTOS.X), saida = new THREE.Group();
-  saida.position.set(fs.x, 0, fs.z); saida.rotation.y = fs.rot; scene.add(saida);
-  const matSaida = new THREE.MeshBasicMaterial({ color: hdr(COR.verde, 2.6) });
-  caixa(0.05, 1.04, 0.05, matSaida, -0.36, 0.52, 0.03, saida); caixa(0.05, 1.04, 0.05, matSaida, 0.36, 0.52, 0.03, saida); caixa(0.77, 0.05, 0.05, matSaida, 0, 1.04, 0.03, saida);
-  const veu = new THREE.Mesh(new THREE.PlaneGeometry(0.67, 1), new THREE.MeshBasicMaterial({ color: COR.verde, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
-  veu.position.set(0, 0.5, 0.025); saida.add(veu);
-  const rotSaida = letreiro('SAÍDA', COR.verde, 0.6); rotSaida.position.set(0, 1.19, 0.03); saida.add(rotSaida);
-  const luzSaida = new THREE.PointLight(COR.verde, 1.6, 3.5, 1.8); luzSaida.position.set(0, 0.7, 0.45); saida.add(luzSaida);
+  // Saídas: a principal (X) e a de emergência (Z), esta liberada pelo terminal de manutenção
+  function criarSaida(ponto, cor, titulo) {
+    const f = fixarNaParede(ponto), g = new THREE.Group();
+    g.position.set(f.x, 0, f.z); g.rotation.y = f.rot; scene.add(g);
+    const mat = new THREE.MeshBasicMaterial({ color: hdr(cor, 2.6) });
+    caixa(0.05, 1.04, 0.05, mat, -0.36, 0.52, 0.03, g); caixa(0.05, 1.04, 0.05, mat, 0.36, 0.52, 0.03, g); caixa(0.77, 0.05, 0.05, mat, 0, 1.04, 0.03, g);
+    const veu = new THREE.Mesh(new THREE.PlaneGeometry(0.67, 1), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
+    veu.position.set(0, 0.5, 0.025); g.add(veu);
+    const rot = letreiro(titulo, cor, 0.6); rot.position.set(0, 1.19, 0.03); g.add(rot);
+    const luz = new THREE.PointLight(cor, 1.6, 3.5, 1.8); luz.position.set(0, 0.7, 0.45); g.add(luz);
+    return { g, mat, veu, rot, luz, cor: new THREE.Color(cor) };
+  }
+  const saidaX = criarSaida(PONTOS.X, COR.verde, 'SAÍDA');
+  const saidaZ = criarSaida(PONTOS.Z, COR.ambar, 'EMERGÊNCIA');
 
   // Letreiros holográficos espalhados pelas paredes (posição determinística)
-  const TEXTOS = [['NEXUS', COR.ciano], ['SETOR 07', COR.magenta], ['ACESSO RESTRITO', COR.vermelho], ['// VIGILÂNCIA ATIVA', COR.verde], ['NÚCLEO DE DADOS', COR.roxo], ['0x7F3A · NET', COR.verde], ['SERVIDORES', COR.ciano], ['NÍVEL 4', COR.magenta]];
+  const TEXTOS = [['NEXUS', COR.ciano], ['SETOR 07', COR.magenta], ['ACESSO RESTRITO', COR.vermelho], ['// VIGILÂNCIA ATIVA', COR.verde], ['NÚCLEO DE DADOS', COR.roxo], ['0x7F3A · NET', COR.verde], ['SERVIDORES', COR.ciano], ['NÍVEL 4', COR.magenta], ['MANUTENÇÃO', '#ffd166'], ['BOMBA 04', COR.ambar], ['DUTOS · NÃO ABRIR', COR.vermelho]];
   const letreiros = [];
   celulas['#'].forEach(([x, y]) => [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dz], d) => {
     if (solido(x + dx, y + dz) || (x * 73 + y * 151 + d * 31) % 9 !== 0) return;
-    if ([PONTOS.T, PONTOS.P, PONTOS.X].some((p) => Math.floor(p.x) === x + dx && Math.floor(p.y) === y + dz)) return;
+    if ([PONTOS.T, PONTOS.P, PONTOS.X, PONTOS.M, PONTOS.Z].some((p) => Math.floor(p.x) === x + dx && Math.floor(p.y) === y + dz)) return;
     const [texto, cor] = TEXTOS[(x * 3 + y * 5 + d) % TEXTOS.length];
     const l = letreiro(texto, cor, 0.8);
     l.position.set(x + 0.5 + dx * 0.512, 0.86, y + 0.5 + dz * 0.512); l.rotation.y = Math.atan2(dx, dz);
@@ -346,9 +352,10 @@ export function criarCena(renderer, aj) {
     const contorno = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.46, 0.84, 0.46)), new THREE.LineBasicMaterial({ color: hdr(COR.vermelho, 2), depthTest: false, transparent: true }));
     contorno.position.y = 0.42; contorno.renderOrder = 10; g.add(contorno);
     scene.add(g);
-    return { g, pernas, bracos, visor, luz, matCone, contorno, fase: 0, px: 0, pz: 0, cor: new THREE.Color() };
+    return { g, pernas, bracos, visor, luz, matCone, contorno, fase: 0, px: 0, pz: 0, cor: new THREE.Color(), leque: criarLeque(COR.verde) };
   }
-  const guardas3d = Array.from({ length: 5 }, criarGuarda);
+  // Os corpos são criados sob demanda: a quantidade vem da simulação, não daqui
+  const guardas3d = [];
 
   // ---------- Âncora: câmeras de segurança e cones de visão ----------
   function criarLeque(cor) {
@@ -380,12 +387,11 @@ export function criarCena(renderer, aj) {
     scene.add(g);
     return { g, led, leque: criarLeque(COR.ambar) };
   }
-  const cameras3d = Array.from({ length: 5 }, criarCamera3d);
-  guardas3d.forEach((g) => { g.leque = criarLeque(COR.verde); });
+  const cameras3d = [];
 
   // Linhas de dados da Net-Vision (câmeras → terminal que as controla)
   const ptsRede = [];
-  [{ x: 26.1, y: 1.1 }, { x: 24.9, y: 6.1 }, { x: 10.9, y: 4.1 }, { x: 16.9, y: 9.1 }, { x: 34.9, y: 11.9 }].forEach((k, i) => {
+  CAMERAS.forEach((k, i) => {
     const alvo = i < 2 ? PONTOS.T : PONTOS.P;
     if (dist(k, alvo) < 14) ptsRede.push(new THREE.Vector3(k.x, 0.98, k.y), new THREE.Vector3(alvo.x, 0.7, alvo.y));
   });
@@ -462,6 +468,7 @@ export function criarCena(renderer, aj) {
       est.tTela = 0.1;
       cTerminal.ecra.desenhar(t, j.hack ? 'ok' : j.alarme ? 'alarme' : 'normal');
       cEnergia.ecra.desenhar(t, j.escuro > 0 ? 'apagado' : j.alarme ? 'alarme' : 'normal');
+      cManutencao.ecra.desenhar(t, j.manutencao ? 'ok' : j.alarme ? 'alarme' : 'normal');
     }
 
     // Luzes reais nas luminárias mais próximas (as demais ficam com brilho, feixe e poça)
@@ -498,18 +505,25 @@ export function criarCena(renderer, aj) {
     cTerminal.neon.color.copy(corTmp.set(j.hack ? COR.verde : COR.ciano)).multiplyScalar(2.5); cTerminal.luz.color.set(j.hack ? COR.verde : COR.ciano);
     cTerminal.tela.material.color.setScalar(1.3 + Math.sin(t * 5) * 0.2);
     cEnergia.luz.intensity = 1.6 * (0.6 + 0.4 * Math.sin(t * 3));
+    cManutencao.neon.color.copy(corTmp.set(j.manutencao ? COR.verde : '#ffd166')).multiplyScalar(2.5);
+    cManutencao.luz.color.set(j.manutencao ? COR.verde : '#ffd166');
     cristal.rotation.y = t * 0.7; cristal.rotation.x = t * 0.4; miolo.rotation.y = -t;
     const extraindo = j.hack && j.dados > 0 && j.dados < 100;
     cristal.scale.setScalar(1 + (extraindo ? Math.sin(t * 14) * 0.12 : Math.sin(t * 2) * 0.04));
     cristal.position.y = miolo.position.y = 0.86 + Math.sin(t * 1.3) * 0.02;
     luzNucleo.intensity = extraindo ? 4 : 2.2;
     rotNucleo.quaternion.copy(camera.quaternion);
-    veu.material.opacity = j.dados >= 100 ? 0.25 + Math.sin(t * 6) * 0.1 : 0.1;
+    const abreVeu = j.dados >= 100 ? 0.25 + Math.sin(t * 6) * 0.1 : 0.1;
+    saidaX.veu.material.opacity = abreVeu;
+    saidaZ.veu.material.opacity = j.manutencao ? abreVeu : 0.03;
+    saidaZ.mat.color.copy(saidaZ.cor.set(j.manutencao ? COR.verde : COR.vermelho)).multiplyScalar(2.6);
+    saidaZ.luz.color.set(j.manutencao ? COR.verde : COR.vermelho);
+    saidaZ.rot.material.color.setScalar(j.manutencao ? 1.5 : 0.45);
     lasers.visible = j.laser;
 
     // Guardas
     guardas.forEach((g, i) => {
-      const o = guardas3d[i];
+      const o = guardas3d[i] || (guardas3d[i] = criarGuarda());
       const andou = Math.hypot(g.x - o.px, g.y - o.pz); o.px = g.x; o.pz = g.y;
       o.fase += andou * 13;
       const amp = Math.min(1, andou / Math.max(dt, 0.001) / 0.8) * 0.55;
@@ -529,7 +543,7 @@ export function criarCena(renderer, aj) {
 
     // Câmeras de segurança
     cameras.forEach((k, i) => {
-      const o = cameras3d[i];
+      const o = cameras3d[i] || (cameras3d[i] = criarCamera3d());
       o.g.position.set(k.x, 0.98, k.y); o.g.rotation.y = Math.PI / 2 - k.a;
       o.led.color.copy(corTmp.set(k.ligada ? (k.viu ? COR.vermelho : COR.ambar) : '#223')).multiplyScalar(k.ligada ? 4 : 0.5);
       o.leque.visible = k.ligada;

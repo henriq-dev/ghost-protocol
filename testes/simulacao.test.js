@@ -104,3 +104,40 @@ describe('Tela final', () => {
     expect(resultado(m).vistos).toBe(2);
   });
 });
+
+describe('Novo setor: manutenção, túnel e 2ª saída', () => {
+  it('o terminal de manutenção libera a hatch de emergência', () => {
+    const m = criarMissao(); Object.assign(m.j, PONTOS.M); acao(m, 'KeyE');
+    expect(m.j.manutencao).toBe(true);
+  });
+  it('usar o terminal de novo não libera nada extra', () => {
+    const m = criarMissao(); Object.assign(m.j, PONTOS.M); acao(m, 'KeyE'); acao(m, 'KeyE');
+    expect(m.j.manutencao).toBe(true);
+  });
+  it('a 2ª saída só funciona com a hatch liberada', () => {
+    const m = criarMissao(); m.guardas = []; m.cameras = []; m.j.dados = 100;
+    Object.assign(m.j, PONTOS.Z); atualizar(m, 1 / 120, entrada);
+    expect(m.fim).toBeNull();
+    m.j.manutencao = true; atualizar(m, 1 / 120, entrada);
+    expect(m.fim?.vitoria).toBe(true);
+  });
+  it('o relatório registra a saída usada', () => {
+    const m = criarMissao(); m.guardas = []; m.cameras = []; m.j.dados = 100; m.j.manutencao = true;
+    Object.assign(m.j, PONTOS.Z); atualizar(m, 1 / 120, entrada);
+    expect(m.fim.resultado.saida).toBe('emergência');
+  });
+  it('o túnel liga o setor novo ao resto do mapa', () => {
+    for (const k of ['M', 'Z']) {
+      let p = { ...PONTOS.S };
+      for (let i = 0; i < 200 && Math.hypot(p.x - PONTOS[k].x, p.y - PONTOS[k].y) > 0.6; i++) {
+        p = proximoPasso(p, PONTOS[k]); expect(solido(p.x, p.y)).toBe(false);
+      }
+      expect(p).toEqual(PONTOS[k]);
+    }
+  });
+  it('o novo setor tem ronda e câmera próprias', () => {
+    const m = criarMissao(), noSetor = (o) => o.y > 16;
+    expect(m.guardas.some(noSetor)).toBe(true);
+    expect(m.cameras.some(noSetor)).toBe(true);
+  });
+});

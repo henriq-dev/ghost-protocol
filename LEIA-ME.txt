@@ -1,4 +1,4 @@
-GHOST PROTOCOL · v1.0 — edição 3D
+GHOST PROTOCOL · v1.2 — edição 3D
 =================================
 
 COMO JOGAR
@@ -65,7 +65,8 @@ MODERNIZAÇÃO v1.0
 - Proteção contra cores HDR inválidas antes do bloom e contra deltas inválidos.
 
 VERIFICAÇÃO
-- 13 testes automatizados: taxas de atualização, diagonal, colisão, estado e regras de hacking.
+- 23 testes automatizados: taxas de atualização, diagonal, colisão, estado, regras de hacking,
+  critérios da nota e o novo setor (hatch, 2ª saída, túnel e ronda do setor novo).
 - Partida verificada no navegador: WASD, Net-Vision, drone, pausa, reinício,
   sequência de terminal pela interface, extração, vitória e nova partida.
 - Aceleração, atrito e velocidades originais foram mantidos; a integração temporal foi corrigida.
@@ -83,3 +84,4 @@ LIMITES
 - Mantidos todos os hacks, guardas, câmeras, drone, iscas, lasers, terminal e objetivos.
 
 NOVO (Etapa 2): tela final com nota S–D, pontos, tempo, detecção máxima, vezes visto, hacks, iscas, alarme e recorde salvo no navegador.
+NOVO (Etapa 3): novo setor ao sul com terminal de manutenção, túnel e 2ª saída de emergência.
