@@ -145,7 +145,7 @@ const MODELO = `
       </div>
     </div>
   </div>
-  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.3</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
+  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.3.1</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
 </section>
 
 <section class="gp-terminal" data-el="terminal" hidden>
@@ -161,7 +161,7 @@ const MODELO = `
   </div>
 </section>`;
 
-const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.3 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
+const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.3.1 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
 
 // Âncora: dica de ação conforme o que estiver ao alcance do jogador
 function dicaAcao(j) {

@@ -137,3 +137,13 @@ CORREÇÕES DA v1.3
   - Botões de toque Net/Drone/Agachar agora acendem também no celular
     (antes só o primeiro botão de cada tecla, o do PC, era atualizado)
   - O HUD não faz mais buscas no DOM a cada quadro
+
+PUBLICAR NA VERCEL
+  Opção A (site da Vercel): suba esta pasta para um repositório no GitHub e
+  importe em vercel.com > Add New > Project. As configurações já vêm do
+  vercel.json (build: npm run build, pasta publicada: dist). Clique em Deploy.
+  Opção B (terminal): dentro desta pasta, rode  npx vercel  e depois  npx vercel --prod
+  Para testar o build localmente: npm install && npm run build (gera dist/).
+
+CORREÇÃO v1.3.1
+  - Celular deitado: mapa, botões de ataque, grade de ações, joystick e status sem sobreposição.

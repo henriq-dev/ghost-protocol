@@ -355,3 +355,21 @@
   [data-toque] .gp-acao { bottom: 220px; }
   .gp-status { bottom: 150px; }
 }
+
+/* Âncora: celular deitado (tela baixa) — mapa, ataques, grade e joystick sem sobreposição */
+@media (max-height: 500px) and (orientation: landscape) {
+  .gp-topo { width: 270px; top: 8px; }
+  .gp-objetivos { top: 8px; left: 8px; width: 190px; font-size: 11px; }
+  .gp-objetivos li { font-size: 11px; line-height: 1.25; }
+  .gp-mapa, .gp-mapa:not(.grande) { top: 8px; right: 8px; width: 150px; padding: 6px; }
+  .gp-mapa.grande { width: 360px; z-index: 6; }
+  [data-toque] .gp-status { left: 148px; bottom: 8px; width: 180px; padding: 6px 8px; gap: 2px; font-size: 9px; }
+  [data-toque] .gp-status > div { grid-template-columns: 64px 1fr 32px; gap: 4px; }
+  [data-toque] .gp-joio { left: 14px; bottom: 14px; width: 110px; height: 110px; }
+  [data-toque] .gp-joio i { width: 46px; height: 46px; }
+  [data-toque] .gp-acoes { right: 8px; bottom: 8px; grid-template-columns: repeat(3, 46px); gap: 4px; }
+  [data-toque] .gp-acoes button { height: 42px; font-size: 14px; }
+  [data-toque] .gp-combate { right: 164px; bottom: 8px; grid-template-columns: repeat(2, 44px); gap: 4px; }
+  [data-toque] .gp-combate button { width: 44px; height: 44px; }
+  [data-toque] .gp-acao { right: 8px; bottom: 150px; }
+}
