@@ -1,5 +1,14 @@
-GHOST PROTOCOL · v1.3 — edição 3D
+GHOST PROTOCOL · v1.7.9 — edição 3D (somente PC: teclado e mouse)
 =================================
+
+NESTA VERSÃO (Lovable)
+  O jogo roda dentro do projeto Lovable: abra a prévia e clique em "Iniciar invasão".
+  Onde este texto fala em index.html, style.css, game.js, img/ e src/, leia:
+    src/routes/index.tsx ... página do jogo (monta o motor)
+    src/game/ghost.css ..... interface (antigo style.css)
+    src/game/*.js .......... motor (antigo src/); não existe mais game.js empacotado
+    src/game/testes/ ....... testes (antigo testes/); rode com "bunx vitest run"
+    src/assets/ ............ imagem de fundo do menu
 
 COMO JOGAR
   Dê dois cliques em index.html (Chrome, Edge ou Firefox atualizados).
@@ -60,12 +69,7 @@ NOVIDADES DA v1.1
   - Ronda da ala oeste ajustada para não enxergar o ponto inicial
 
 NOVIDADES DA v1.2
-  - Controles de celular: joystick virtual à esquerda para mover, arrastar o dedo
-    pela tela para olhar, e uma grade de ações à direita (usar, correr, agachar,
-    net, drone, isca, mapa, som, pausa)
-  - Ativados sozinhos em telas de toque ou estreitas; no PC continuam teclado e mouse
-  - No celular o jogo não pede captura de mouse (isso só existe no PC)
-NOVO (Etapa 4): controles de toque — joystick virtual, arrastar para olhar e botões de ação.
+  - (Controles de toque removidos depois: o jogo é exclusivo para PC.)
 
 PARA ALTERAR O CÓDIGO (opcional, requer Node.js)
   npm install
@@ -86,7 +90,7 @@ MODERNIZAÇÃO v1.0
 - Proteção contra cores HDR inválidas antes do bloom e contra deltas inválidos.
 
 VERIFICAÇÃO
-- 23 testes automatizados: taxas de atualização, diagonal, colisão, estado, regras de hacking,
+- 49 testes automatizados: taxas de atualização, diagonal, colisão, estado, regras de hacking,
   critérios da nota e o novo setor (hatch, 2ª saída, túnel e ronda do setor novo).
 - Partida verificada no navegador: WASD, Net-Vision, drone, pausa, reinício,
   sequência de terminal pela interface, extração, vitória e nova partida.
@@ -147,3 +151,62 @@ PUBLICAR NA VERCEL
 
 CORREÇÃO v1.3.1
   - Celular deitado: mapa, botões de ataque, grade de ações, joystick e status sem sobreposição.
+
+NOVIDADES DA v1.4 — ESTABILIDADE E FLUIDEZ
+  - Celular começa em qualidade Desempenho (escolha salva prevalece)
+  - Menu > SISTEMA: Limite de FPS (sem limite, 60 ou 30) e Resolução dinâmica
+  - Erro repetido ou perda da placa de vídeo: o jogo para, avisa e recarrega no modo Desempenho
+  - Regras em src/desempenho.js, com testes em testes/desempenho.test.js
+
+v1.5 — SOMENTE PC
+  - Regra do projeto: o jogo é para computador (teclado e mouse).
+  - Removidos joystick, botões e layouts de celular. As notas de celular acima são histórico.
+
+v1.6 — FLUIDEZ
+  - Movimento suavizado entre os passos da física (src/interpolacao.js)
+  - Qualidade Alta: sombras e reflexo do piso atualizam em quadros alternados
+
+v1.7 — FURTIVIDADE EM PRIMEIRO LUGAR
+  - Cada guarda abatido custa 120 pontos (um abate já tira a nota S)
+  - Novos estilos: Fantasma (limpo, sem abates) e Força bruta (3 ou mais)
+  - Pesos da nota em PONTUACAO, no src/simulacao.js
+  - Recordes salvos em versões anteriores usavam a regra antiga
+
+v1.7.1 — TESTE DE MISSÃO
+  - testes/rota-furtiva.test.js: prova que dá para vencer sem abates e sem ser visto (o jogo em si não mudou)
+
+
+NOVIDADES DA v1.7.2
+  - Nota S exige zero abates (antes, 1 abate + hack podia somar 900 e dar S)
+  - Rota do mapa após a extração aponta para a saída acessível mais próxima
+  - "Liberar a saída de emergência" marcado como objetivo opcional
+  - Versão unificada (título, rodapé, boot, LEIA-ME) e recorde salvo por versão
+  - Progresso detalhado em CHECKLIST.md
+
+
+NOVIDADES DA v1.7.3
+  - Modo de desenvolvimento: os atalhos de console (window.__ghost) só existem abrindo o jogo com ?dev=1
+    (fica lembrado no navegador; ?dev=0 desliga). Regra em src/depuracao.js, testes em testes/depuracao.test.js
+  - Regras de desenvolvimento e entrega em REGRAS.md
+
+NOVIDADES DA v1.7.9
+- Modo Desempenho mais leve: as lanternas dos guardas não iluminam mais o cenário (o leque de visão continua aparecendo).
+- Reflexo do piso diminui junto com a resolução quando o jogo precisa ganhar FPS.
+
+NOVIDADES DA v1.7.8
+- Menu, pausa e tela final limitados a 30 FPS: a placa de vídeo descansa quando você não está jogando.
+
+NOVIDADES DA v1.7.7
+- Net-Vision (V) com brilho mais confortável: a tela não estoura mais em ciano e só os contornos importantes brilham.
+
+NOVIDADES DA v1.7.6
+- Com o mapa ampliado (N), o painel de detecção vai para o lado e não fica mais escondido atrás do mapa.
+
+NOVIDADES DA v1.7.5
+- Menu reorganizado: o topo e o rodapé ganharam espaço próprio e não cobrem mais o conteúdo (conferido em 1440×900).
+
+NOVIDADES DA v1.7.4
+  - O jogo passou a rodar dentro do projeto Lovable (motor em src/game/, sem game.js empacotado)
+  - Ferramentas de teste e montagem atualizadas: a cadeia antiga (esbuild 0.25 + Vitest 2) saiu,
+    entram Vite 8 e Vitest 4; os 2 alertas que restavam (ws e minimatch) foram corrigidos
+  - Auditoria de dependências sem alertas; 49 testes do jogo passando
