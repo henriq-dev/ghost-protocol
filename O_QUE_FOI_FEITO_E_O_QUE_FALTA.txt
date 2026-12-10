@@ -1,0 +1,21 @@
+GHOST PROTOCOL · v1.8.5
+
+O QUE FOI FEITO NESTA VERSÃO
+- Nova opção nos Ajustes: "Dificuldade" — Fácil, Normal (padrão) ou Difícil.
+  Fácil: guardas enxergam 20% menos, detecção 40% mais lenta, 5 iscas.
+  Difícil: guardas enxergam 20% mais, detecção 50% mais rápida, 2 iscas.
+  Vale a partir da próxima partida iniciada.
+- 4 testes novos. CHECKLIST e versão atualizados.
+- Não testado numa partida real.
+
+O QUE FALTA (do mais fácil ao mais difícil)
+1. Remapear cada tecla individualmente (clique e aperte a nova tecla)
+2. Tutorial contextual na primeira missão
+3. Mais rejogabilidade: patrulhas, câmeras e modificadores variados
+4. Abate não letal
+5. Guardas que acham um colega derrubado e investigam
+6. Comunicação entre guardas: alerta local, último ponto visto, busca em grupo
+
+CONTINUAÇÃO (próximo passo)
+- v1.8.6: remapear teclas uma a uma, reaproveitando traduzirTecla() em
+  acessibilidade.js (tabela personalizada salva nos ajustes).

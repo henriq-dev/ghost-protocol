@@ -4,13 +4,14 @@ import { criarMissao, atualizar, acao, ritmo, terminalInvadido, terminalErro } f
 import { Som } from './audio.js';
 import { devAtivo } from './depuracao.js';
 import { brilhoNet } from './netvision.js';
+import { efeitosVisiveis, fatorEfeitos, traduzirTecla } from './acessibilidade.js';
 import { criarCena } from './cena.js';
 import { criarPos } from './efeitos.js';
 import { fotografar, comInterpolacao } from './interpolacao.js';
 import { criarInterface } from './interface.js';
-import { RES, ajustarEscala, proximoQuadro, limiteEfetivo } from './desempenho.js';
+import { RES, ajustarEscala, proximoQuadro, limiteEfetivo, avancarRelogio, PASSO } from './desempenho.js';
 
-const PADRAO = { qualidade: 'alta', sens: 1, fov: 72, volume: 0.8, bloom: true, grao: true, bob: true, fps: false, limite: 0, resDin: true };
+const PADRAO = { qualidade: 'alta', sens: 1, fov: 72, volume: 0.8, bloom: true, grao: true, bob: true, inverterY: false, reduzirFx: false, layout: 'wasd', dificuldade: 'normal', fps: false, limite: 0, resDin: true };
 const SENS_MOUSE = 0.0022;   // radianos por pixel com sensibilidade 1
 
 export function iniciarJogo(raiz, opcoes = {}) {
@@ -81,9 +82,9 @@ export function iniciarJogo(raiz, opcoes = {}) {
       case 'passo': Som.passo(d); break;
       case 'passoGuarda': Som.passoGuarda(d.vol, d.lado); break;
       case 'alerta': Som.alerta(d); fx.glitch = Math.max(fx.glitch, 0.5); ui.log(d === 2 ? 'Guardas investigando sua posição' : 'Suspeita levantada', 'alerta', m.t); break;
-      case 'detectado': Som.detectado(); fx.glitch = Math.max(fx.glitch, 0.55); fx.tremor = Math.max(fx.tremor, 0.5); ui.glitch(); break;
+      case 'detectado': Som.detectado(); fx.glitch = Math.max(fx.glitch, 0.55); fx.tremor = Math.max(fx.tremor, 0.5); if (!aj.reduzirFx) ui.glitch(); break;
       case 'sirene': Som.sirene(); break;
-      case 'alarme': fx.glitch = 1; fx.tremor = 1; ui.glitch(); ui.log('ALARME GERAL: todos os guardas sabem onde você está', 'perigo', m.t); break;
+      case 'alarme': fx.glitch = 1; fx.tremor = 1; if (!aj.reduzirFx) ui.glitch(); ui.log('ALARME GERAL: todos os guardas sabem onde você está', 'perigo', m.t); break;
       case 'laser': if (performance.now() - tLaser > 220) { tLaser = performance.now(); Som.laser(); fx.glitch = Math.max(fx.glitch, 0.4); } break;
       case 'hack': Som.hack(); cena.faisca(d.x, d.h, d.y, d.cor, d.n); fx.pulso = 1; fx.glitch = Math.max(fx.glitch, 0.45); ui.log('Hack executado: câmera comprometida', 'ok', m.t); break;
       case 'erro': Som.erro(); fx.glitch = Math.max(fx.glitch, 0.3); break;
@@ -129,7 +130,7 @@ export function iniciarJogo(raiz, opcoes = {}) {
       Object.keys(fx).forEach((k) => { fx[k] = 0; });
       tLaser = 0; acumulado = 0; fps.n = fps.t = 0;
       cena.reset(); Som.reset();
-      m = criarMissao(emitir); foto = null; ui.limparLog(); ui.log('Infiltração iniciada · Setor 07', '', 0); }
+      m = criarMissao(emitir, aj.dificuldade); foto = null; ui.limparLog(); ui.log('Infiltração iniciada · Setor 07', '', 0); }
     antes = performance.now(); acumulado = 0;
     ui.esconderMenu(); ativo = true; teclas = {}; mouse.x = mouse.y = 0; travar();
   }
@@ -159,10 +160,11 @@ export function iniciarJogo(raiz, opcoes = {}) {
   ouvir(window, 'keydown', (e) => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     if (ativo && (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Tab')) e.preventDefault();
-    if (!e.repeat) apertar(e.code);
-    if (ativo) teclas[e.code] = true;
+    const c = traduzirTecla(e.code, aj.layout);
+    if (!e.repeat) apertar(c);
+    if (ativo) teclas[c] = true;
   });
-  ouvir(window, 'keyup', (e) => { teclas[e.code] = false; });
+  ouvir(window, 'keyup', (e) => { teclas[traduzirTecla(e.code, aj.layout)] = false; });
   ouvir(window, 'blur', () => { teclas = {}; mouse.x = mouse.y = 0; pausar(); Som.suspender(); });
   ouvir(document, 'visibilitychange', () => { if (document.hidden) { pausar(); Som.suspender(); } });
   ouvir(canvas, 'webglcontextlost', (e) => { e.preventDefault(); falhar('Renderização interrompida', 'A placa de vídeo perdeu a conexão.'); });
@@ -182,7 +184,7 @@ export function iniciarJogo(raiz, opcoes = {}) {
     if (!ativo || !travado) return;
     const lim = (v) => Math.max(-160, Math.min(160, v));   // descarta saltos espúrios do navegador
     mouse.x += lim(e.movementX) * SENS_MOUSE * aj.sens;
-    mouse.y -= lim(e.movementY) * SENS_MOUSE * aj.sens;
+    mouse.y -= lim(e.movementY) * SENS_MOUSE * aj.sens * (aj.inverterY ? -1 : 1);
   });
   const observador = new ResizeObserver(redimensionar);
 
@@ -216,13 +218,14 @@ export function iniciarJogo(raiz, opcoes = {}) {
     Som.tensao(j.alarme ? 1 : j.alerta / 100);
     if (!desenhar) return;
 
-    if (dt > 0) cena.atualizar(m, dt, tReal, fx);
+    const fxv = efeitosVisiveis(fx, aj), fa = fatorEfeitos(aj);
+    if (dt > 0) cena.atualizar(m, dt, tReal, fxv);
     const u = pos.u;
     u.uT.value = tReal % 1000; u.uAberr.value = 0.0016 + fx.dano * 0.004; u.uGrao.value = aj.grao ? 0.014 : 0;
-    u.uGlitch.value = fx.glitch; u.uNet.value = fx.net; u.uDrone.value = fx.drone; u.uDano.value = fx.dano; u.uImpacto.value = fx.impacto;
-    u.uAlarme.value = j.alarme ? 0.6 + 0.4 * Math.sin(tReal * 8) : 0;
+    u.uGlitch.value = fxv.glitch; u.uNet.value = fx.net; u.uDrone.value = fx.drone; u.uDano.value = fx.dano; u.uImpacto.value = fxv.impacto;
+    u.uAlarme.value = j.alarme ? 0.6 + 0.4 * fa * Math.sin(tReal * 8) : 0;
     const bn = brilhoNet(fx.net); renderer.toneMappingExposure = bn.exposicao; pos.bloom.threshold = bn.limiar;
-    pos.bloom.enabled = aj.bloom; pos.bloom.strength = bn.bloom + fx.pulso * 0.5 + fx.impacto * 0.35;
+    pos.bloom.enabled = aj.bloom; pos.bloom.strength = bn.bloom + fxv.pulso * 0.5 + fxv.impacto * 0.35;
     pos.render(dt);
     if (j.pip && ativo) {
       cena.renderPip(j.pip.cam, ui.areaPip());
@@ -260,22 +263,22 @@ export function iniciarJogo(raiz, opcoes = {}) {
   }
   function desenharQuadro(agora) {
     const real = Math.max(0, (agora - antes) / 1000); antes = agora;   // o 1º quadro pode vir com horário anterior
-    const dt = Math.min(real, 0.05);
-    acumulado += dt;
+    const relogio = avancarRelogio(acumulado, real), dt = relogio.dt;
+    acumulado = relogio.sobra;
     const mx = mouse.x, my = mouse.y;
     let primeiro = true;
-    while (acumulado >= 1 / 120) {
+    for (let i = 0; i < relogio.passos; i++) {
       mouse.x = primeiro ? mx : 0; mouse.y = primeiro ? my : 0;
       foto = ativo ? fotografar(m) : null;
-      passo(1 / 120, agora / 1000, false);
-      primeiro = false; acumulado -= 1 / 120;
+      passo(PASSO, agora / 1000, false);
+      primeiro = false;
     }
     if (primeiro) { mouse.x = mx; mouse.y = my; }
     fx.dGiro = -mx * 4; fx.dPitch = -my * 4;
     hudTempo += dt;
     medirResolucao(real);   // antes de desenhar: redimensionar limpa o canvas
     // Âncora: a sobra do acumulador diz quanto falta para o próximo passo (0 a 1)
-    comInterpolacao(m, ativo ? foto : null, acumulado * 120, () => {
+    comInterpolacao(m, ativo ? foto : null, acumulado / PASSO, () => {
       cena.atualizar(m, dt, agora / 1000, fx);
       passo(0, agora / 1000, true);   // só desenha, sem avançar a simulação
     });
@@ -283,7 +286,7 @@ export function iniciarJogo(raiz, opcoes = {}) {
     if (fps.t >= 0.5) { ui.fps(aj.fps ? Math.round(fps.n / fps.t) : null); fps.n = 0; fps.t = 0; }
   }
 
-  m = criarMissao(emitir);
+  m = criarMissao(emitir, aj.dificuldade);
   montar();
   observador.observe(raiz);
   ui.menu('inicio');

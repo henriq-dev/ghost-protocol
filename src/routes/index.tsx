@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import fundoMenu from "@/assets/ghost-menu-fundo.jpg.asset.json";
 import "@/game/ghost.css";
 
-const titulo = "GHOST PROTOCOL · v1.7.9";
+const titulo = "GHOST PROTOCOL · v1.8.5";
 const descricao = "Jogo de furtividade cyberpunk em 3D: infiltre, hackeie, escape.";
 
 // O jogo só existe no navegador (WebGL, áudio, PointerLock), então a rota não é renderizada no servidor.

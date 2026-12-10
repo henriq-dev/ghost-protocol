@@ -123,6 +123,8 @@ const MODELO = `
         <h3>// SISTEMA</h3>
         <label>Qualidade <select data-aj="qualidade"><option value="desempenho">Desempenho</option><option value="alta">Alta</option><option value="ultra">Ultra</option></select></label>
         <label>Limite de FPS <select data-aj="limite"><option value="0">Sem limite</option><option value="60">60</option><option value="30">30</option></select></label>
+        <label>Dificuldade <select data-aj="dificuldade"><option value="facil">Fácil</option><option value="normal">Normal</option><option value="dificil">Difícil</option></select></label>
+        <label>Teclas de movimento <select data-aj="layout"><option value="wasd">WASD (padrão)</option><option value="zqsd">ZQSD (teclado AZERTY)</option><option value="esdf">ESDF</option></select></label>
         <label>Sensibilidade <input data-aj="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
         <label>Campo de visão <input data-aj="fov" type="range" min="60" max="95" step="1"></label>
         <label>Volume <input data-aj="volume" type="range" min="0" max="1" step="0.05"></label>
@@ -130,13 +132,15 @@ const MODELO = `
           <label><input data-aj="bloom" type="checkbox"> Bloom neon</label>
           <label><input data-aj="grao" type="checkbox"> Grão de filme</label>
           <label><input data-aj="bob" type="checkbox"> Balanço</label>
+          <label><input data-aj="inverterY" type="checkbox"> Inverter eixo vertical</label>
+          <label><input data-aj="reduzirFx" type="checkbox"> Reduzir flashes e tremor</label>
           <label><input data-aj="resDin" type="checkbox"> Resolução dinâmica</label>
           <label><input data-aj="fps" type="checkbox"> Mostrar FPS</label>
         </div>
       </div>
     </div>
   </div>
-  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.7.9</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
+  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.8.4</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
 </section>
 
 <section class="gp-terminal" data-el="terminal" hidden>
@@ -152,7 +156,7 @@ const MODELO = `
   </div>
 </section>`;
 
-const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.7.9 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
+const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.8.4 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
 
 // Âncora: dica de ação conforme o que estiver ao alcance do jogador
 function dicaAcao(j) {

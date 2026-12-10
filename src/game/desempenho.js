@@ -32,3 +32,16 @@ export function tamanhoReflexo(w, h, fator, escala = 1) {
   const k = Math.max(0, fator) * Math.max(RES.MIN, Math.min(RES.MAX, escala));
   return { w: Math.max(2, Math.floor(w * k)), h: Math.max(2, Math.floor(h * k)) };
 }
+
+// Relógio da física: passo fixo de 1/120 s. O quadro mais longo aceito é 0,1 s, então até
+// 10 FPS o jogo anda em tempo real (antes 0,05 s: abaixo de 20 FPS tudo ficava em câmera lenta).
+// A colisão roda em cada passo de 1/120 s, por isso um quadro longo não faz atravessar paredes.
+// Travadas maiores (troca de aba, carregamento) são descartadas em vez de virar um salto.
+export const PASSO = 1 / 120, DT_MAX = 0.1, PASSOS_MAX = Math.ceil(DT_MAX / PASSO);
+export function avancarRelogio(acumulado, real) {
+  const dt = Math.min(Math.max(0, real), DT_MAX);
+  const total = acumulado + dt;
+  const passos = Math.min(PASSOS_MAX, Math.floor((total + 1e-9) / PASSO));
+  const sobra = Math.min(PASSO - 1e-9, Math.max(0, total - passos * PASSO));
+  return { dt, passos, sobra };
+}

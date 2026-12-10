@@ -3,7 +3,7 @@
 ## 1. Visão Rápida do Projeto
 - **Jogo:** furtividade cyberpunk 3D em primeira pessoa: hackear o terminal, extrair o arquivo do núcleo e escapar sem ser visto. Exclusivo para PC (teclado e mouse).
 - **Stack:** HTML5, CSS3, JavaScript puro (módulos ES em `src/game/`, montados pela página `src/routes/index.tsx` do projeto Lovable com Vite), Three.js, Web Audio API, PointerLock, localStorage; testes com Vitest (`bunx vitest run`).
-- **Versão atual:** **v1.7.9** — 57 testes automatizados do jogo passando (58 no total com o teste de rotas), auditoria de dependências sem alertas.
+- **Versão atual:** **v1.8.5** — 73 testes automatizados do jogo passando (74 no total com o teste de rotas), auditoria de dependências sem alertas.
 
 ## 2. Concluído
 - [x] Planta do setor, colisão em grade, linha de visão e rotas BFS com cache *(v1.0)*
@@ -32,17 +32,21 @@
 - [x] Net-Vision menos ofuscante: exposição −0,17, limiar do bloom +0,25, força do bloom +0,05 (antes +0,25), compressão suave do tom ciano, partículas +0,25 (antes +0,6); números em `netvision.js` com teste *(v1.7.7)*
 - [x] Menu, pausa e tela final desenham no máximo 30 FPS (`limiteEfetivo` em `desempenho.js`, com testes); na partida vale o limite escolhido *(v1.7.8)*
 - [x] Modo Desempenho sem lanternas reais nos guardas (`luzGuarda: 0`); reflexo do piso (Alta/Ultra) acompanha a resolução dinâmica (`tamanhoReflexo`, com testes) *(v1.7.9)*
+- [x] FPS baixo: quadro máximo de 0,05 s → 0,1 s (`avancarRelogio` em `desempenho.js`); a 15, 20 e 30 FPS o jogo anda em tempo real e não atravessa paredes, com testes *(v1.8.0)*
+- [x] Fontes dentro do pacote (`@fontsource`, importadas em `styles.css`); sem Google Fonts, o jogo fica igual com e sem internet *(v1.8.1)*
+- [x] Opção "Inverter eixo vertical" nos ajustes (`inverterY`) *(v1.8.2)*
+- [x] Opção "Reduzir flashes e tremor" nos ajustes (`reduzirFx`): glitch, tremor, pulso, impacto e piscar do alarme a 20% *(v1.8.3)*
+- [x] Escolha do layout de movimento nos ajustes: WASD, ZQSD (AZERTY) ou ESDF (`layout`) *(v1.8.5)*
+- [x] Dificuldade nos ajustes: Fácil, Normal, Difícil (visão, detecção e iscas; `DIFICULDADES` em `simulacao.js`, com testes) *(v1.8.5)*
 
 ## 3. Pendente / Próximas Etapas (do mais fácil ao mais difícil)
-- [ ] FPS muito baixo: testar 15, 20 e 30 FPS e revisar o limite do acumulador sem saltos de colisão
-- [ ] Offline idêntico: incluir as fontes no pacote
-- [ ] Acessibilidade: remapear teclas, inverter eixo vertical, "reduzir flashes, glitch e tremor"
-- [ ] Dificuldade selecionável (visão, detecção, dano, recursos)
+- [ ] Acessibilidade: remapear cada tecla individualmente (clique e aperte)
+
 - [ ] Tutorial contextual na primeira missão
-- [ ] Mais rejogabilidade: variações de patrulha, câmeras e modificadores (v1.8)
-- [ ] Abate não letal (v1.8)
-- [ ] Descoberta de guardas neutralizados gerando investigação (v1.8)
-- [ ] Comunicação entre guardas: alerta local, último ponto conhecido, busca coordenada (v1.8)
+- [ ] Mais rejogabilidade: variações de patrulha, câmeras e modificadores (v1.9)
+- [ ] Abate não letal (v1.9)
+- [ ] Descoberta de guardas neutralizados gerando investigação (v1.9)
+- [ ] Comunicação entre guardas: alerta local, último ponto conhecido, busca coordenada (v1.9)
 
 ## Fora desta fila
 - A lista "Etapa 4 — Música dinâmica / Fase 04 Ruído / Fase 05 Convergência / campanha em 5 fases" (v0.16.0) pertence a outro projeto (SIGNAL//ROOM) e não se aplica ao GHOST PROTOCOL.

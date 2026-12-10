@@ -1,4 +1,4 @@
-GHOST PROTOCOL · v1.7.9 — edição 3D (somente PC: teclado e mouse)
+GHOST PROTOCOL · v1.8.4 — edição 3D (somente PC: teclado e mouse)
 =================================
 
 NESTA VERSÃO (Lovable)
@@ -188,6 +188,21 @@ NOVIDADES DA v1.7.3
   - Modo de desenvolvimento: os atalhos de console (window.__ghost) só existem abrindo o jogo com ?dev=1
     (fica lembrado no navegador; ?dev=0 desliga). Regra em src/depuracao.js, testes em testes/depuracao.test.js
   - Regras de desenvolvimento e entrega em REGRAS.md
+
+NOVIDADES DA v1.8.4
+- Ajustes: "Teclas de movimento" com WASD, ZQSD (teclado francês) ou ESDF.
+
+NOVIDADES DA v1.8.3
+- Ajustes: "Reduzir flashes e tremor" deixa glitch, tremor e piscar do alarme bem mais suaves.
+
+NOVIDADES DA v1.8.2
+- Ajustes: nova opção "Inverter eixo vertical" do mouse.
+
+NOVIDADES DA v1.8.1
+- As fontes do jogo vêm dentro do pacote: o visual é o mesmo com ou sem internet.
+
+NOVIDADES DA v1.8.0
+- Computadores lentos: a 15 ou 20 FPS o jogo não fica mais em câmera lenta, e o jogador continua sem atravessar paredes.
 
 NOVIDADES DA v1.7.9
 - Modo Desempenho mais leve: as lanternas dos guardas não iluminam mais o cenário (o leque de visão continua aparecendo).

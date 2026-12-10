@@ -13,12 +13,20 @@ export const FISICA = {
 };
 export const MEIO_FOV = Math.PI / 5.2;
 
+// Âncora: dificuldade — multiplicadores de alcance de visão, velocidade de detecção e iscas
+export const DIFICULDADES = {
+  facil: { visao: 0.8, deteccao: 0.6, iscas: 5 },
+  normal: { visao: 1, deteccao: 1, iscas: 3 },
+  dificil: { visao: 1.2, deteccao: 1.5, iscas: 2 }
+};
+
 // Âncora: estado inicial da missão
-export function criarMissao(emitir = () => {}) {
+export function criarMissao(emitir = () => {}, dificuldade = 'normal') {
+  const dif = DIFICULDADES[dificuldade] || DIFICULDADES.normal;
   const j = {
     ...PONTOS.S, a: -Math.PI / 2, p: 0, vx: 0, vy: 0, vel: 0, bob: 0, corre: false, alturaOlho: FISICA.OLHO,
     alerta: 0, calma: 0, agachado: false, net: false, drone: null, bateria: 100, carga: 100, pip: null,
-    alvoHack: null, pico: 0, hacks: 0, passo: 0, nivelSom: 0, sirene: 0, iscas: 3, hack: false, dados: 0,
+    alvoHack: null, pico: 0, hacks: 0, passo: 0, nivelSom: 0, sirene: 0, iscas: dif.iscas, hack: false, dados: 0,
     escuro: 0, alarme: false, vistos: 0, laser: true, visto: false, aviso: '', tAviso: 0,
     manutencao: false, saida: '', combate: criarCombate()
   };
@@ -27,7 +35,7 @@ export function criarMissao(emitir = () => {}) {
   const guardas = ROTAS.map((r) => guarda(...r));
   const cameras = CAMERAS.map((k) => ({ ...k, a: k.base, off: 0, ligada: true, viu: false }));
   // avisar/ruido/mover vão junto para o módulo de combate não depender deste arquivo
-  return { j, guardas, cameras, drops: [], t: 0, fim: null, emitir, avisar, ruido, mover };
+  return { j, guardas, cameras, dif, drops: [], t: 0, fim: null, emitir, avisar, ruido, mover };
 }
 
 export function avisar(m, texto, s = 3) { m.j.aviso = texto; m.j.tAviso = s; }
@@ -101,7 +109,7 @@ export function atualizar(m, dt, ent) {
   j.escuro = Math.max(0, j.escuro - dt);
   j.tAviso -= dt;
   let ganho = 0;
-  const furtivo = j.agachado ? 0.5 : 1;
+  const furtivo = (j.agachado ? 0.5 : 1) * m.dif.deteccao, alcance = 5.5 * m.dif.visao;
 
   // Câmeras
   cameras.forEach((cam, i) => {
@@ -134,9 +142,9 @@ export function atualizar(m, dt, ent) {
       if (g.recuo <= 0) { g.alvo = { x: j.x, y: j.y }; g.espera = 3; }
       return;
     }
-    g.viu = enxerga(g, j, j.escuro ? 2.5 : 5.5, 0.6);
+    g.viu = enxerga(g, j, (j.escuro ? 2.5 : 5.5) * m.dif.visao, 0.6);
     if (g.viu) {
-      ganho += (18 + 60 * (1 - dist(g, j) / 5.5)) * furtivo;
+      ganho += (18 + 60 * (1 - dist(g, j) / alcance)) * furtivo;
       g.alvo = { x: j.x, y: j.y }; g.espera = 2;
     }
     if (j.alarme) g.alvo = { x: j.x, y: j.y };
@@ -231,7 +239,7 @@ export function resultado(m, vitoria = true) {
   // Regra: qualquer abate limita a nota máxima a A, mesmo com bônus de hack
   const nota = !vitoria ? '—' : pontos >= 900 && abates === 0 ? 'S' : pontos >= 750 ? 'A' : pontos >= 550 ? 'B' : pontos >= 350 ? 'C' : 'D';
   const estilo = vitoria ? estiloDe(j) : 'Missão fracassada';
-  return { tempo, abates, custoAbates: abates * P.ABATE, pico: Math.floor(j.pico), vistos: j.vistos, hacks: j.hacks, iscas: 3 - j.iscas, alarme: j.alarme, dados: j.dados, saida: j.saida, pontos, nota, estilo };
+  return { tempo, abates, custoAbates: abates * P.ABATE, pico: Math.floor(j.pico), vistos: j.vistos, hacks: j.hacks, iscas: m.dif.iscas - j.iscas, alarme: j.alarme, dados: j.dados, saida: j.saida, pontos, nota, estilo };
 }
 
 // Âncora: resumo curto da partida
