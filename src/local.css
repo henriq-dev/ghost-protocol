@@ -1,0 +1,11 @@
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/orbitron/700.css";
+@import "@fontsource/orbitron/900.css";
+@import "@fontsource/rajdhani/500.css";
+@import "@fontsource/rajdhani/600.css";
+@import "@fontsource/rajdhani/700.css";
+@import "./game/ghost.css";
+:root { --local-background: oklch(0.1182 0.0172 243.68); }
+* { box-sizing: border-box; }
+html, body, #jogo { margin: 0; width: 100%; min-height: 100%; background: var(--local-background); }

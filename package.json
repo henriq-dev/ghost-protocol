@@ -11,7 +11,10 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:local": "vite --config vite.config.local.mjs",
+    "build:local": "vite build --config vite.config.local.mjs",
+    "test:local": "vitest run --config tests/vitest.local.mjs --maxWorkers=2"
   },
   "overrides": {
     "rolldown": "1.2.1",

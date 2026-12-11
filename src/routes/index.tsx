@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
-import fundoMenu from "@/assets/ghost-menu-fundo.jpg.asset.json";
 import "@/game/ghost.css";
 
-const titulo = "GHOST PROTOCOL · v1.8.5";
+const titulo = "GHOST PROTOCOL · v1.8.6";
 const descricao = "Jogo de furtividade cyberpunk em 3D: infiltre, hackeie, escape.";
 
 // O jogo só existe no navegador (WebGL, áudio, PointerLock), então a rota não é renderizada no servidor.
@@ -33,7 +32,7 @@ function Jogo() {
     let cancelado = false;
     void import("@/game/jogo.js").then(({ iniciarJogo }) => {
       if (cancelado) return;
-      encerrar = iniciarJogo(el, { fundoMenu: fundoMenu.url });
+      encerrar = iniciarJogo(el, { fundoMenu: `${import.meta.env.BASE_URL}assets/ghost-menu-fundo.jpg` });
     });
     return () => {
       cancelado = true;

@@ -4,14 +4,14 @@ import { criarMissao, atualizar, acao, ritmo, terminalInvadido, terminalErro } f
 import { Som } from './audio.js';
 import { devAtivo } from './depuracao.js';
 import { brilhoNet } from './netvision.js';
-import { efeitosVisiveis, fatorEfeitos, traduzirTecla } from './acessibilidade.js';
+import { efeitosVisiveis, fatorEfeitos, traduzirTecla, limparPers } from './acessibilidade.js';
 import { criarCena } from './cena.js';
 import { criarPos } from './efeitos.js';
 import { fotografar, comInterpolacao } from './interpolacao.js';
 import { criarInterface } from './interface.js';
 import { RES, ajustarEscala, proximoQuadro, limiteEfetivo, avancarRelogio, PASSO } from './desempenho.js';
 
-const PADRAO = { qualidade: 'alta', sens: 1, fov: 72, volume: 0.8, bloom: true, grao: true, bob: true, inverterY: false, reduzirFx: false, layout: 'wasd', dificuldade: 'normal', fps: false, limite: 0, resDin: true };
+const PADRAO = { qualidade: 'alta', sens: 1, fov: 72, volume: 0.8, bloom: true, grao: true, bob: true, inverterY: false, reduzirFx: false, layout: 'wasd', teclasPers: {}, dificuldade: 'normal', fps: false, limite: 0, resDin: true };
 const SENS_MOUSE = 0.0022;   // radianos por pixel com sensibilidade 1
 
 export function iniciarJogo(raiz, opcoes = {}) {
@@ -22,6 +22,7 @@ export function iniciarJogo(raiz, opcoes = {}) {
   if (!['desempenho', 'alta', 'ultra'].includes(aj.qualidade)) aj.qualidade = 'alta';
   for (const [k, min, max] of [['sens', .3, 2.5], ['fov', 60, 95], ['volume', 0, 1]])
     aj[k] = Number.isFinite(aj[k]) ? Math.max(min, Math.min(max, aj[k])) : PADRAO[k];
+  aj.teclasPers = limparPers(aj.teclasPers, aj.layout);
   const guardar = () => { try { localStorage.setItem('ghost-ajustes', JSON.stringify(aj)); } catch { /* ignora */ } };
   Som.volume = aj.volume;
 
@@ -41,7 +42,10 @@ export function iniciarJogo(raiz, opcoes = {}) {
     tecla(k, baixo) { if (baixo) apertar(k); if (ativo && baixo) teclas[k] = true; else teclas[k] = false; },
     ajuste(k, v) {
       if (k === 'limite') v = Number(v);
-      aj[k] = v; guardar();
+      aj[k] = v;
+      if (k === 'layout') aj.teclasPers = {};   // trocar o layout volta as teclas ao padrão dele
+      guardar();
+      if (k === 'layout' || k === 'teclasPers') ui.atualizarTeclas();
       if (k === 'limite' || k === 'resDin') { res.escala = 1; res.n = res.t = 0; if (pos) redimensionar(); }
       if (k === 'qualidade') montar();
       if (k === 'volume') { Som.volume = v; Som.aplicarVolume(); }
@@ -160,11 +164,11 @@ export function iniciarJogo(raiz, opcoes = {}) {
   ouvir(window, 'keydown', (e) => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     if (ativo && (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Tab')) e.preventDefault();
-    const c = traduzirTecla(e.code, aj.layout);
+    const c = traduzirTecla(e.code, aj.layout, aj.teclasPers);
     if (!e.repeat) apertar(c);
     if (ativo) teclas[c] = true;
   });
-  ouvir(window, 'keyup', (e) => { teclas[traduzirTecla(e.code, aj.layout)] = false; });
+  ouvir(window, 'keyup', (e) => { teclas[traduzirTecla(e.code, aj.layout, aj.teclasPers)] = false; });
   ouvir(window, 'blur', () => { teclas = {}; mouse.x = mouse.y = 0; pausar(); Som.suspender(); });
   ouvir(document, 'visibilitychange', () => { if (document.hidden) { pausar(); Som.suspender(); } });
   ouvir(canvas, 'webglcontextlost', (e) => { e.preventDefault(); falhar('Renderização interrompida', 'A placa de vídeo perdeu a conexão.'); });

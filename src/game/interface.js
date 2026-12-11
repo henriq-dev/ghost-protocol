@@ -2,6 +2,7 @@
 import { PLANTA, LARG, ALT, LASERS, PONTOS, solido, dist, proximoPasso } from './mapa.js';
 import { COMBATE } from './combate.js';
 import { alvoDaRota } from './simulacao.js';
+import { ACOES, teclasAtuais, remapear, teclaReservada, nomeTecla } from './acessibilidade.js';
 
 // Recorde versionado: pontuações de regras antigas não são comparáveis
 const CHAVE_RECORDE = 'gp-recorde-v1.7.2';
@@ -30,7 +31,7 @@ const MODELO = `
   </aside>
 
   <figure class="gp-painel gp-mapa" data-el="quadro">
-    <figcaption>MAPA TÁTICO <kbd>N</kbd></figcaption>
+    <figcaption>MAPA TÁTICO <kbd data-tecla="KeyN">N</kbd></figcaption>
     <canvas data-el="mapa" width="360" height="160" aria-label="Mapa do setor"></canvas>
     <ul>
       <li style="--c:#22d3ee">▲ Você</li><li style="--c:#ff2440">● Guardas</li><li style="--c:#ffd60a">★ Objetivo</li><li style="--c:#22d3ee">■ Câmeras</li>
@@ -103,21 +104,23 @@ const MODELO = `
       <div class="gp-painel">
         <h3>// CONTROLES</h3>
         <dl class="gp-controles">
-          <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Mover</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyW">W</button><button type="button" class="gp-remap" data-remap="KeyA">A</button><button type="button" class="gp-remap" data-remap="KeyS">S</button><button type="button" class="gp-remap" data-remap="KeyD">D</button></dt><dd>Mover</dd>
           <dt><kbd>Mouse</kbd></dt><dd>Olhar</dd>
-          <dt><kbd>Shift</kbd></dt><dd>Correr (faz barulho)</dd>
-          <dt><kbd>C</kbd></dt><dd>Agachar (passa sob lasers)</dd>
-          <dt><kbd>E</kbd></dt><dd>Interagir com consoles</dd>
-          <dt><kbd>V</kbd></dt><dd>Net-Vision</dd>
+          <dt><button type="button" class="gp-remap" data-remap="ShiftLeft">Shift</button></dt><dd>Correr (faz barulho)</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyC">C</button></dt><dd>Agachar (passa sob lasers)</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyE">E</button></dt><dd>Interagir com consoles</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyV">V</button></dt><dd>Net-Vision</dd>
           <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Hackear câmera na mira</dd>
-          <dt><kbd>Q</kbd></dt><dd>Drone de reconhecimento</dd>
-          <dt><kbd>G</kbd></dt><dd>Isca sonora</dd>
-          <dt><kbd>F</kbd> / <kbd>Clique</kbd></dt><dd>Golpe rápido (3 seguidos = combo)</dd>
-          <dt><kbd>R</kbd> / <kbd>Botão dir.</kbd></dt><dd>Golpe pesado (atordoa)</dd>
-          <dt><kbd>T</kbd></dt><dd>Disparo de pulso (25% carga)</dd>
-          <dt><kbd>B</kbd></dt><dd>Onda EMP (50% carga)</dd>
-          <dt><kbd>Esc</kbd></dt><dd>Pausa</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyQ">Q</button></dt><dd>Drone de reconhecimento</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyG">G</button></dt><dd>Isca sonora</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyF">F</button> / <kbd>Clique</kbd></dt><dd>Golpe rápido (3 seguidos = combo)</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyR">R</button> / <kbd>Botão dir.</kbd></dt><dd>Golpe pesado (atordoa)</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyT">T</button></dt><dd>Disparo de pulso (25% carga)</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyB">B</button></dt><dd>Onda EMP (50% carga)</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyN">N</button><button type="button" class="gp-remap" data-remap="KeyM">M</button></dt><dd>Mapa / Som</dd>
+          <dt><button type="button" class="gp-remap" data-remap="KeyP">P</button> / <kbd>Esc</kbd></dt><dd>Pausa</dd>
         </dl>
+        <p class="gp-remap-info"><span data-el="remapInfo" aria-live="polite"></span><button type="button" data-el="remapPadrao">Restaurar teclas</button></p>
       </div>
       <div class="gp-painel gp-ajustes">
         <h3>// SISTEMA</h3>
@@ -140,7 +143,7 @@ const MODELO = `
       </div>
     </div>
   </div>
-  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.8.4</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
+  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.8.6</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
 </section>
 
 <section class="gp-terminal" data-el="terminal" hidden>
@@ -156,14 +159,14 @@ const MODELO = `
   </div>
 </section>`;
 
-const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.8.4 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
+const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.8.6 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
 
 // Âncora: dica de ação conforme o que estiver ao alcance do jogador
-function dicaAcao(j) {
-  if (j.drone) return '[Q] Voltar ao corpo';
-  if (dist(j, PONTOS.T) < 1.2 && !j.hack) return '[E] Invadir terminal';
-  if (dist(j, PONTOS.P) < 1.2) return '[E] BREACH: cortar a energia';
-  if (dist(j, PONTOS.M) < 1.2) return j.manutencao ? 'Hatch de emergência já liberada' : '[E] Terminal de manutenção: liberar a hatch';
+function dicaAcao(j, tk) {
+  if (j.drone) return `[${tk('KeyQ')}] Voltar ao corpo`;
+  if (dist(j, PONTOS.T) < 1.2 && !j.hack) return `[${tk('KeyE')}] Invadir terminal`;
+  if (dist(j, PONTOS.P) < 1.2) return `[${tk('KeyE')}] BREACH: cortar a energia`;
+  if (dist(j, PONTOS.M) < 1.2) return j.manutencao ? 'Hatch de emergência já liberada' : `[${tk('KeyE')}] Terminal de manutenção: liberar a hatch`;
   if (j.hack && j.dados < 100 && dist(j, PONTOS.D) < 1.2) return 'Mantenha-se no núcleo para extrair';
   if (dist(j, PONTOS.Z) < 1.2) return j.manutencao ? (j.dados === 100 ? 'Saia pela hatch de emergência' : 'Hatch liberada · falta o arquivo') : 'Hatch travada · use o terminal de manutenção';
   if (dist(j, PONTOS.X) < 1.2) return j.dados === 100 ? 'Saia pela saída principal' : 'Saída trancada · falta o arquivo';
@@ -222,7 +225,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
     el.menu.hidden = false;
     if (novoModo !== 'pausa') digitarBoot(); else el.boot.textContent = '> sessão suspensa_';
   }
-  const esconderMenu = () => { el.menu.hidden = true; delete raiz.dataset.menu; };
+  const esconderMenu = () => { el.menu.hidden = true; delete raiz.dataset.menu; capturando = null; atualizarTeclas(); };
   ouvir(el.iniciar, 'click', () => acoes.comecar(modo !== 'pausa'));
   ouvir(el.reiniciar, 'click', () => acoes.comecar(true));
   ouvir(el.telaCheia, 'click', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()));
@@ -234,6 +237,42 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
     if (marca) c.checked = aj[k]; else c.value = aj[k];
     ouvir(c, marca || c.tagName === 'SELECT' ? 'change' : 'input', () => acoes.ajuste(k, marca ? c.checked : c.tagName === 'SELECT' ? c.value : Number(c.value)));
   });
+
+  // ---------- Âncora: remapear teclas (clique na tecla e aperte a nova) ----------
+  const nomeAcao = Object.fromEntries(ACOES);
+  let capturando = null, teclasAgora = teclasAtuais(aj.layout, aj.teclasPers);
+  const tk = (a) => nomeTecla(teclasAgora[a]);
+  function atualizarTeclas(recado) {
+    teclasAgora = teclasAtuais(aj.layout, aj.teclasPers);
+    raiz.querySelectorAll('[data-remap]').forEach((b) => {
+      const a = b.dataset.remap, ouvindo = capturando === a;
+      b.textContent = ouvindo ? '…' : tk(a); b.classList.toggle('gp-ouvindo', ouvindo);
+      b.setAttribute('aria-label', `${nomeAcao[a]}: tecla ${tk(a)}. Clique para trocar`); b.title = nomeAcao[a];
+    });
+    raiz.querySelectorAll('[data-k]').forEach((b) => { const k = b.querySelector('kbd'); if (k && teclasAgora[b.dataset.k]) k.textContent = tk(b.dataset.k); });
+    raiz.querySelectorAll('[data-tecla]').forEach((k) => { k.textContent = tk(k.dataset.tecla); });
+    el.remapInfo.textContent = recado || (capturando ? `Aperte a nova tecla para "${nomeAcao[capturando]}" (Esc cancela)` : 'Clique numa tecla e aperte a nova.');
+    el.remapPadrao.hidden = !Object.keys(aj.teclasPers || {}).length;
+  }
+  raiz.querySelectorAll('[data-remap]').forEach((b) => ouvir(b, 'click', () => {
+    capturando = capturando === b.dataset.remap ? null : b.dataset.remap; b.blur(); acoes.som('clique'); atualizarTeclas();
+  }));
+  ouvir(el.remapPadrao, 'click', () => { capturando = null; acoes.som('clique'); acoes.ajuste('teclasPers', {}); atualizarTeclas('Teclas de volta ao padrão.'); });
+  // Captura antes do jogo: a tecla apertada aqui não pode iniciar nem pausar a partida
+  const aoCapturar = (e) => {
+    if (!capturando) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.code === 'Escape') { capturando = null; atualizarTeclas(); return; }
+    if (teclaReservada(e.code)) { atualizarTeclas(`${nomeTecla(e.code)} tem função fixa. Aperte outra (Esc cancela).`); return; }
+    const antes = teclasAgora, acao = capturando; capturando = null;
+    acoes.ajuste('teclasPers', remapear(aj.teclasPers, aj.layout, acao, e.code));
+    const novas = teclasAtuais(aj.layout, aj.teclasPers);
+    const outra = Object.keys(novas).find((a) => a !== acao && novas[a] !== antes[a]);
+    atualizarTeclas(outra ? `Troca feita: "${nomeAcao[outra]}" ficou com ${nomeTecla(novas[outra])}.` : `"${nomeAcao[acao]}" agora é ${nomeTecla(novas[acao])}.`);
+  };
+  window.addEventListener('keydown', aoCapturar, true); limpar.push(() => window.removeEventListener('keydown', aoCapturar, true));
+  ouvir(window, 'blur', () => { if (capturando) { capturando = null; atualizarTeclas(); } });
+  atualizarTeclas();
 
   // Botões de ação (clique do mouse)
   raiz.querySelectorAll('[data-k]').forEach((b) => {
@@ -363,7 +402,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
       avisoAtual = aviso; el.aviso.textContent = aviso; el.aviso.dataset.texto = aviso;
       if (novo) { el.aviso.classList.remove('entra'); void el.aviso.offsetWidth; el.aviso.classList.add('entra'); }
     }
-    txt(el.acao, dicaAcao(j));
+    txt(el.acao, dicaAcao(j, tk));
     el.carga.style.width = j.carga + '%'; txt(el.cargaTxt, Math.floor(j.carga) + '%');
     el.carga.parentElement.classList.toggle('baixo', j.carga < 50);
     el.bateria.style.width = Math.max(0, j.bateria) + '%'; txt(el.bateriaTxt, Math.ceil(Math.max(0, j.bateria)) + '%');
@@ -399,7 +438,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
   }
 
   return {
-    canvas, hud, log, menu, esconderMenu, abrirTerminal, fecharTerminal, teclaTerminal,
+    canvas, hud, log, menu, esconderMenu, atualizarTeclas, abrirTerminal, fecharTerminal, teclaTerminal,
     limparLog() { el.log.textContent = ''; cache.clear(); rota = []; tRota = -1; avisoAtual = ''; el.quadro.classList.remove('grande'); },
     terminalAberto: () => !el.terminal.hidden,
     menuAberto: () => !el.menu.hidden,

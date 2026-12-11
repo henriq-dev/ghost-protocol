@@ -37,3 +37,11 @@ use the editor.
 - Debug hooks: `?dev=1` exposes `window.__ghost` (`m`, `sim(seconds, input)`, `tp(x, y, a)`, `comecar`, `acao(key)`); the root element gets `data-scene-ready`.
 - Game UI styles live in `src/game/ghost.css`, scoped under `.gp`; do not move them into Tailwind tokens.
 - `CHECKLIST.md` at the root tracks done/pending work by version, pending ordered easiest to hardest; update it with every game change.
+- Key input goes physical `e.code` → `traduzirTecla(code, aj.layout, aj.teclasPers)` → the action's default code; game logic only ever sees default codes. Why: layouts and per-key remaps stay in `acessibilidade.js`, and on-screen labels come from `teclasAtuais`.
+- The menu background is optional (`opcoes.fundoMenu`); pass an asset pointer URL from `src/routes/index.tsx` when the image exists.
+
+## Delivery architecture
+
+- Keep documentation-only archive reviews separate from app migration; this prevents an analysis request from replacing the running application.
+- In downloadable exports, use a separate plain Vite entry to mount the existing JavaScript game engine; this permits local execution without changing the TanStack route or duplicating gameplay logic.
+- Run the original engine tests with a dedicated Node-environment export configuration; this verifies game rules independently of React routing.

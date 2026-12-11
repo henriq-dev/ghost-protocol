@@ -347,3 +347,14 @@
    entre os objetivos (esquerda) e o mapa (direita). Em telas estreitas demais, some enquanto o mapa estiver aberto. */
 .gp:has(.gp-mapa.grande) .gp-topo { left: 306px; right: calc(22px + min(620px, 48vw) + 16px); width: auto; max-width: 460px; transform: none; }
 @media (max-width: 1000px) { .gp:has(.gp-mapa.grande) .gp-topo { visibility: hidden; } }
+
+/* Âncora: remapear teclas — a tecla da lista de controles é um botão; clique e aperte a nova */
+.gp .gp-remap {
+  display: inline-block; min-width: 1.6em; padding: 0 0.4em; margin-right: 0.3em; text-align: center; font: 600 0.78em var(--mono);
+  color: var(--ciano); border: 1px solid var(--ciano); border-radius: 3px; background: var(--gp-tone-11);
+}
+.gp .gp-remap:hover, .gp .gp-remap:focus-visible { background: var(--ciano); color: var(--gp-tone-29); outline: none; }
+.gp .gp-remap.gp-ouvindo { background: var(--amarelo, #ffd60a); border-color: var(--amarelo, #ffd60a); color: var(--gp-tone-29); animation: gp-pulso 1s ease-in-out infinite; }
+.gp-remap-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; min-height: 18px; font-size: 11px; color: var(--gp-tone-40); }
+.gp-remap-info button { font: 600 10px var(--mono); color: var(--ciano); border: 1px solid var(--linha); border-radius: 3px; padding: 1px 6px; }
+.gp-remap-info button:hover, .gp-remap-info button:focus-visible { background: var(--ciano); color: var(--gp-tone-29); outline: none; }
