@@ -9,7 +9,16 @@
   <meta property="og:description" content="Jogo de furtividade cyberpunk em 3D: infiltre, hackeie, escape.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>#gp-erro{position:fixed;inset:0;z-index:99999;display:none;padding:24px;background:#05070d;color:#ff6b6b;font:14px/1.5 monospace;white-space:pre-wrap;overflow:auto}</style>
+  <script>
+  /* ÂNCORA: mostra erros na tela em vez de deixar a página branca */
+  (function(){function m(t){var e=document.getElementById('gp-erro');if(!e){e=document.createElement('pre');e.id='gp-erro';document.body.appendChild(e)}e.style.display='block';e.textContent+='GHOST PROTOCOL – erro ao iniciar:\n'+t+'\n\n'}
+  addEventListener('error',function(v){m((v.message||'')+(v.filename?'\n'+v.filename+':'+v.lineno:''))});
+  addEventListener('unhandledrejection',function(v){m(String(v.reason&&v.reason.stack||v.reason))});})();
+  </script>
+  <script type="module" crossorigin src="./assets/index-CsPPAB2H.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DUlKCe_k.css">
 </head>
-<body><main id="jogo"></main><script type="module" src="/src/local.js"></script></body>
+<body><main id="jogo"></main></body>
 </html>
