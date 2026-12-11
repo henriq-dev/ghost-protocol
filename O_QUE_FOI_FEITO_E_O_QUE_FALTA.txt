@@ -1,7 +1,23 @@
-GHOST PROTOCOL v1.8.6 — revisão do fundo provisório
+GHOST PROTOCOL · v1.8.7
 
-CHECKLIST consolidado, 86 testes aprovados e entrada local verificada. Nenhuma mecânica foi adicionada.
+O QUE FOI FEITO
+- Incorporado o remapeamento individual de teclas da v1.8.6 enviada.
+- Restaurado o fundo do menu com a imagem presente no ZIP enviado.
+- Tutorial contextual: movimento, furtividade, terminal, extração e saída.
+- Dicas usam teclas remapeadas; não bloqueiam a missão.
+- Após primeira vitória, não reaparecem automaticamente. Para revisitar,
+  desligue e ligue "Dicas da missão" nos Ajustes.
+- Corrigido indicador de iscas na dificuldade Fácil.
+- 94 testes aprovados; início e terminal resolvido no navegador com tecla I.
 
-Veja CHECKLIST.md para o histórico e a fila de tarefas; RELATORIO-TECNICO.md para atividades, conceitos, justificativas e limites; EXECUTAR-LOCALMENTE.md para execução.
+O QUE FALTA (do mais fácil ao mais difícil)
+1. Variedade por partida: patrulhas, câmeras e modificadores reproduzíveis.
+2. Abate não letal, com pontuação separada de mortes.
+3. Descoberta de colegas neutralizados e investigação.
+4. Comunicação local e busca coordenada entre guardas.
 
-Imagem ghostimg.jpg aplicada provisoriamente ao fundo do menu. Próximo sistema: tutorial contextual v1.8.7 (proposta).
+CONTINUAÇÃO
+- Próxima entrega: somente variedade por partida, preservando missão e saídas.
+- Os sistemas descritos como interrompidos no texto enviado não estão nos ZIPs;
+  não foram tratados como concluídos.
+- GPU real, áudio pelo ouvido e missão inteira jogada manualmente não verificados.

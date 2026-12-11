@@ -1,7 +1,4 @@
-NOTA DA REVISÃO DOCUMENTAL INICIAL v1.8.6
-Para executar este pacote, siga EXECUTAR-LOCALMENTE.md: npm run dev:local, npm run test:local e npm run build:local. O texto abaixo é o histórico original; comandos antigos que citam game.js, porta 8000, Vercel ou a antiga pasta testes/ não descrevem esta exportação. Consulte CHECKLIST.md e RELATORIO-TECNICO.md para o estado atual.
-
-GHOST PROTOCOL · v1.8.6 — edição 3D (somente PC: teclado e mouse)
+GHOST PROTOCOL · v1.8.7 — edição 3D (somente PC: teclado e mouse)
 =================================
 
 NESTA VERSÃO (Lovable)
@@ -11,11 +8,11 @@ NESTA VERSÃO (Lovable)
     src/game/ghost.css ..... interface (antigo style.css)
     src/game/*.js .......... motor (antigo src/); não existe mais game.js empacotado
     src/game/testes/ ....... testes (antigo testes/); rode com "bunx vitest run"
-    (a imagem de fundo do menu não veio no ZIP v1.8.5; sem ela o menu usa o fundo escuro)
+    src/assets/ ............ imagem de fundo do menu
 
 COMO JOGAR
-  Dê dois cliques em index.html (Chrome, Edge ou Firefox atualizados).
-  Não precisa instalar nada nem de servidor: o motor 3D já está embutido em game.js.
+  Extraia o ZIP, execute npm install --ignore-scripts e npm run dev:local.
+  Abra http://127.0.0.1:5173 (Chrome, Edge ou Firefox). Não abra por file://.
   Clique em "Iniciar invasão"; o mouse é capturado para olhar. Esc pausa.
 
 CONTROLES
@@ -192,15 +189,6 @@ NOVIDADES DA v1.7.3
     (fica lembrado no navegador; ?dev=0 desliga). Regra em src/depuracao.js, testes em testes/depuracao.test.js
   - Regras de desenvolvimento e entrega em REGRAS.md
 
-NOVIDADES DA v1.8.6
-- Trocar cada tecla: no menu, em CONTROLES, clique na tecla e aperte a nova. Esc cancela.
-  Se a tecla já era de outra ação, as duas trocam de lugar. "Restaurar teclas" volta ao padrão.
-  Teclas fixas (não dá para escolher): Esc, Enter, Tab, 1 a 4, setas e F1 a F12.
-  Mudar "Teclas de movimento" (WASD/ZQSD/ESDF) apaga as trocas feitas.
-
-NOVIDADES DA v1.8.5
-- Ajustes: "Dificuldade" com Fácil, Normal e Difícil (visão, detecção e iscas).
-
 NOVIDADES DA v1.8.4
 - Ajustes: "Teclas de movimento" com WASD, ZQSD (teclado francês) ou ESDF.
 
@@ -237,3 +225,10 @@ NOVIDADES DA v1.7.4
   - Ferramentas de teste e montagem atualizadas: a cadeia antiga (esbuild 0.25 + Vitest 2) saiu,
     entram Vite 8 e Vitest 4; os 2 alertas que restavam (ws e minimatch) foram corrigidos
   - Auditoria de dependências sem alertas; 49 testes do jogo passando
+
+NOVIDADES DA v1.8.7
+  - Tutorial contextual com cinco etapas e teclas personalizadas.
+  - Dicas são concluídas na primeira vitória. Para revisitar, desligue e ligue
+    "Dicas da missão" nos Ajustes. Desligar não altera a missão.
+  - Remapeamento v1.8.6 incorporado; imagem enviada restaurada.
+  - 94 testes aprovados (93 do motor e 1 da página).

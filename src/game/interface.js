@@ -4,6 +4,8 @@ import { COMBATE } from './combate.js';
 import { alvoDaRota } from './simulacao.js';
 import { ACOES, teclasAtuais, remapear, teclaReservada, nomeTecla } from './acessibilidade.js';
 
+import { criarTutorial, etapaTutorial, textoTutorial } from './tutorial.js';
+
 // Recorde versionado: pontuações de regras antigas não são comparáveis
 const CHAVE_RECORDE = 'gp-recorde-v1.7.2';
 
@@ -27,6 +29,7 @@ const MODELO = `
       <li class="gp-opcional">(Opcional) Liberar a saída de emergência</li>
       <li>Escapar pela saída</li>
     </ol>
+    <div class="gp-tutorial" data-el="tutorial" aria-live="polite" hidden><strong data-el="tutorialEtapa"></strong><p data-el="tutorialTexto"></p></div>
     <div class="gp-log" data-el="log" aria-live="polite"></div>
   </aside>
 
@@ -132,6 +135,7 @@ const MODELO = `
         <label>Campo de visão <input data-aj="fov" type="range" min="60" max="95" step="1"></label>
         <label>Volume <input data-aj="volume" type="range" min="0" max="1" step="0.05"></label>
         <div class="gp-chaves">
+          <label><input data-aj="dicas" type="checkbox"> Dicas da missão</label>
           <label><input data-aj="bloom" type="checkbox"> Bloom neon</label>
           <label><input data-aj="grao" type="checkbox"> Grão de filme</label>
           <label><input data-aj="bob" type="checkbox"> Balanço</label>
@@ -143,7 +147,7 @@ const MODELO = `
       </div>
     </div>
   </div>
-  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.8.6</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
+  <footer class="gp-rodape"><span>GHOST PROTOCOL <b>v1.8.7</b></span><span>TORRE NEXUS / 23:40:00</span><span>CRIPTOGRAFIA AES-256 <b>●</b></span></footer>
 </section>
 
 <section class="gp-terminal" data-el="terminal" hidden>
@@ -159,7 +163,7 @@ const MODELO = `
   </div>
 </section>`;
 
-const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.8.6 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
+const BOOT = ['[ OK ] link neural estabelecido', '[ OK ] proxy em 7 saltos · rastro apagado', '[ OK ] cyberdeck v1.8.7 · renderizador 3D', '[ !! ] alvo: TORRE NEXUS · 23:40', '> aguardando operador_'];
 
 // Âncora: dica de ação conforme o que estiver ao alcance do jogador
 function dicaAcao(j, tk) {
@@ -384,8 +388,30 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
   const reiniciarAnim = (e, classe) => { e.classList.remove(classe); void e.offsetWidth; e.classList.add(classe); };
   let tDano = 0;
   let avisoAtual = '', tMapa = 0;
+  let tutorial = null, missaoTutorial = null, concluiuTutorial = false;
+  try { concluiuTutorial = localStorage.getItem('ghost-tutorial-v1') === 'concluido'; } catch { /* sem armazenamento */ }
+  const etapas = ['movimento', 'furtividade', 'terminal', 'extracao', 'saida'];
+  const titulos = ['MOVIMENTO', 'FURTIVIDADE', 'TERMINAL', 'EXTRAÇÃO', 'SAÍDA'];
+  let dicasAntes = aj.dicas;
+  function mostrarTutorial(m, ativo) {
+    if (missaoTutorial !== m) { missaoTutorial = m; tutorial = criarTutorial(m.j, concluiuTutorial); }
+    if (aj.dicas && !dicasAntes) tutorial = criarTutorial(m.j);
+    dicasAntes = aj.dicas;
+    const etapa = etapaTutorial(tutorial, m);
+    if (tutorial.concluido && !concluiuTutorial) {
+      concluiuTutorial = true;
+      try { localStorage.setItem('ghost-tutorial-v1', 'concluido'); } catch { /* sem armazenamento */ }
+    }
+    el.tutorial.hidden = !aj.dicas || !ativo || !etapa;
+    if (etapa) {
+      const n = etapas.indexOf(etapa);
+      txt(el.tutorialEtapa, `${n + 1}/5 · ${titulos[n]}`);
+      txt(el.tutorialTexto, textoTutorial(etapa, aj));
+    }
+  }
   function hud(m, ativo, travado, dt) {
     const { j } = m;
+    mostrarTutorial(m, ativo);
     if ((tMapa -= dt) <= 0) { tMapa = 0.05; desenharMapa(m); }
     const [nome, cor] = j.alerta >= 100 ? ['ALERTA', '#ff3048'] : j.alerta >= 60 ? ['INVESTIGAÇÃO', '#fb923c'] : j.alerta >= 30 ? ['SUSPEITA', '#fbbf24'] : ['NORMAL', '#39ff88'];
     txt(el.estado, `DETECÇÃO ${Math.floor(j.alerta)}% · ${nome}`);
@@ -406,7 +432,7 @@ export function criarInterface(raiz, opcoes, aj, acoes) {
     el.carga.style.width = j.carga + '%'; txt(el.cargaTxt, Math.floor(j.carga) + '%');
     el.carga.parentElement.classList.toggle('baixo', j.carga < 50);
     el.bateria.style.width = Math.max(0, j.bateria) + '%'; txt(el.bateriaTxt, Math.ceil(Math.max(0, j.bateria)) + '%');
-    txt(el.iscas, '◆'.repeat(j.iscas) + '◇'.repeat(3 - j.iscas));
+    txt(el.iscas, '◆'.repeat(j.iscas) + '◇'.repeat(Math.max(0, m.dif.iscas - j.iscas)));
     txt(el.postura, j.drone ? 'DRONE' : j.agachado ? 'AGACHADO' : j.corre ? 'CORRENDO' : 'EM PÉ');
     el.radial.hidden = !j.alvoHack || !ativo;
     txt(el.radialTitulo, `CÂMERA NA MIRA · CARGA ${Math.floor(j.carga)}%`);

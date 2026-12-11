@@ -11,7 +11,7 @@ import { fotografar, comInterpolacao } from './interpolacao.js';
 import { criarInterface } from './interface.js';
 import { RES, ajustarEscala, proximoQuadro, limiteEfetivo, avancarRelogio, PASSO } from './desempenho.js';
 
-const PADRAO = { qualidade: 'alta', sens: 1, fov: 72, volume: 0.8, bloom: true, grao: true, bob: true, inverterY: false, reduzirFx: false, layout: 'wasd', teclasPers: {}, dificuldade: 'normal', fps: false, limite: 0, resDin: true };
+const PADRAO = { qualidade: 'alta', sens: 1, fov: 72, volume: 0.8, bloom: true, grao: true, bob: true, inverterY: false, reduzirFx: false, layout: 'wasd', teclasPers: {}, dicas: true, dificuldade: 'normal', fps: false, limite: 0, resDin: true };
 const SENS_MOUSE = 0.0022;   // radianos por pixel com sensibilidade 1
 
 export function iniciarJogo(raiz, opcoes = {}) {

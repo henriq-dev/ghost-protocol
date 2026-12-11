@@ -1,57 +1,28 @@
-# Relatório Técnico — GHOST PROTOCOL v1.8.6 — fundo provisório
+# Relatório técnico — GHOST PROTOCOL v1.8.7
 
-## Resultado
-Imagem `ghostimg.jpg`, enviada pelo usuário, aplicada provisoriamente ao fundo do menu da exportação local e da página TanStack incluída no ZIP; nenhuma mecânica nova e nenhuma alteração da versão para v1.8.7. O preview Lovable não foi substituído nem publicado.
+## Ordem das atividades executadas
+1. Inspeção dos dois ZIPs e comparação com o preview. Ambos contêm v1.8.6 com remapeamento, não os sistemas mencionados como interrompidos.
+2. Incorporação do remapeamento individual, restauração e atualização de teclas no HUD, preservando o motor JavaScript e a montagem TanStack.
+3. Restauração da imagem presente no ZIP pelo armazenamento de assets da plataforma.
+4. Implementação de regras puras para cinco etapas do tutorial e integração ao painel de objetivos.
+5. Opção para desligar dicas e revisitar ao desligar/ligar; primeira vitória encerra a apresentação automática. Falha ou drone não marcam conclusão.
+6. Correção do indicador de iscas: na dificuldade Fácil, cinco iscas não podem produzir repetição negativa na interface.
+7. Execução dos 94 testes: todos passaram (93 do motor e 1 da página); sete novos casos do tutorial.
+8. Chromium: menu, remapeamento E → I, início, movimento, agachar, terminal invadido repetindo a sequência real, dica de extração e desativação das dicas. Nenhum erro de página. A localização do terminal foi alcançada com teleporte de depuração.
+9. Inspeção das imagens do menu, missão e pausa estreita; preparação de exportação local com fontes e JPEG incluídos, checklist e texto de continuação.
 
-## Ordem das Atividades Executadas
-1. Inspeção segura do ZIP, sem executar scripts de instalação importados; identificação do motor, dependências, testes e documentação.
-2. Comparação do CHECKLIST recebido com simulação, combate, interface, acessibilidade, mapa e armazenamento local; preservação do histórico com indicação dos limites da evidência.
-3. Confirmação do nome do projeto e registro das regras permanentes de entrega e desenvolvimento incremental.
-4. Consolidação do CHECKLIST na raiz: visão em três linhas, concluídos versionados e seis pendências ordenadas por complexidade/risco.
-5. Execução dos 86 testes originais em 11 arquivos: todos passaram. O teste da rota furtiva terminou a missão com dados=100, vistos=0, abates=0, nota S e 938 pontos.
-6. Criação de entrada local separada (`index.html`, `src/local.js`, `src/local.css`, `vite.config.local.mjs`) e configuração `tests/vitest.local.mjs`; preservação de `src/game/` sem alterações.
-7. Instalação sem scripts de ciclo de vida na cópia temporária; execução dos 86 testes novamente e compilação estática local bem-sucedida. Único aviso: arquivo JS acima de 500 kB.
-8. Verificação no Chromium da versão estática: menu e entrada na missão em 1440×900, cena 3D visível, objetivos presentes, sem erros de página/requisições falhas. Em 390×844 foi capturado o menu, mas a espera excedeu o orçamento: verificação parcial.
-9. Preparação de ZIP com código completo, pasta assets documentada, testes, checklist, instruções e este relatório; exclusão de metadados privados, dependências e saídas geradas.
+## Conceitos praticados
+- Máquina de estados contextual, funções puras e testes determinísticos com Vitest.
+- Separação da lógica de orientação e apresentação DOM.
+- Tradução de teclas físicas, tratamento de conflitos e armazenamento local.
+- Three.js, WebGL e teste de interação com Playwright.
+- Empacotamento por módulos ES e entrada Vite separada para download local.
 
-## Conceitos Praticados
-- Inspeção de arquivos e inventário de capacidades antes da execução.
-- Documentação versionada e planejamento incremental por risco.
-- Separação entre simulação JavaScript pura, renderização Three.js e interface DOM.
-- Testes de regras e teste de missão completa com Vitest.
-- Módulos ES, empacotamento Vite e fontes npm locais.
-- WebGL e conferência visual automatizada por Playwright/Chromium.
-- Reconhecimento das APIs já utilizadas: Web Audio, PointerLock e localStorage; não foram implementadas novamente.
+## Justificativa da lógica
+O tutorial observa a missão sem alterar física, detecção ou pontuação. Prioriza progresso real para não prender quem pula uma dica; termina somente na vitória. A caixa integra os objetivos, sem cobrir mira e mapa. A tradução das teclas usa a mesma tabela do jogo para evitar instruções desatualizadas. Um sistema complexo por entrega mantém o risco controlado.
 
-## Justificativa da Lógica
-- Manter a v1.8.6 evita anunciar tutorial ou sistemas ainda ausentes.
-- Preservar o motor sem mudanças evita regressões de movimento, colisão, combate e pontuação durante uma entrega documental.
-- Uma entrada Vite separada permite rodar a exportação local sem modificar a página TanStack nem duplicar regras de gameplay; a cópia Lovable conserva sua estrutura original.
-- Testar regras sem DOM/Three.js reduz o custo e torna os resultados determinísticos; a conferência visual complementa, mas não substitui, esses testes.
-- Separar histórico recebido de verificações desta entrega evita tratar auditorias antigas ou verificações em hardware como realizadas agora.
-- A neutralização não letal precede descoberta de corpos; a descoberta precede comunicação coordenada, reduzindo dependências e risco de estados inconsistentes.
-- A imagem enviada é provisória e utiliza a opção `fundoMenu` já existente: não é necessário alterar simulação, combate ou regras do motor.
-- O JPEG é incluído no ZIP para execução local independente da CDN; no projeto, o recurso fica registrado por ponteiro Lovable Assets.
+## Limites e próximos passos
+Variedade por partida é a próxima tarefa, seguida por abate não letal, descoberta e comunicação. A rota furtiva completa passou em teste de simulação; não foi jogada inteira no navegador. GPU real, som pelo ouvido e captura em teclado/mouse físicos não foram medidos. A janela estreita foi conferida no menu de pausa, não como suporte a jogo móvel. Nenhuma publicação foi feita.
 
-## Como Executar e Verificar
-Na pasta extraída: `npm install --ignore-scripts`, depois `npm run dev:local`; abra http://127.0.0.1:5173. `npm run test:local` executa o motor e `npm run build:local` gera dist-local. Requer Node.js 22.12+ (ou Bun) e internet na primeira instalação; não há ajustes manuais de código ou credenciais.
-
-GPU real, fluidez, som ouvido e teclado físico/PointerLock real não puderam ser validados aqui. No PC, inicie uma invasão, experimente movimentação e captura do mouse e compare as qualidades gráficas e o volume. A missão completa foi verificada pela simulação, não jogada inteira no navegador.
-
-## Ainda Pendente
-- Próximo sistema: tutorial contextual (v1.8.7 proposta), seguido pelas demais pendências do CHECKLIST.
-- Importação do jogo para o preview/página Lovable não faz parte do pedido inicial de análise; não é declarada concluída.
-
-## Revisão do Fundo — Ordem, Conceitos e Verificação
-1. Inspeção da imagem enviada: corredor tecnológico com espaço escuro à esquerda para os textos; uso provisório autorizado pelo usuário.
-2. Registro em Lovable Assets e inclusão do recurso local na montagem do ZIP, com o nome ghost-menu-fundo.jpg.
-3. Configuração de `fundoMenu` nas duas entradas da exportação; preservação do enquadramento, contraste e estilos existentes.
-4. Atualização de CHECKLIST, instruções e lista de pendências; o tutorial não foi iniciado nesta entrega.
-
-Conceitos praticados: recursos estáticos, caminhos relativos à base Vite, configuração de interface sem modificar gameplay e separação entre armazenamento de mídia e exportação offline.
-
-### Evidências desta revisão
-- 86 testes do motor em 11 arquivos aprovados novamente; rota furtiva com nota S e 938 pontos.
-- Versão estática gerada com sucesso; permanece apenas o aviso de JS acima de 500 kB.
-- JPEG carregado em 1792×1008; menu conferido visualmente em 1440×900 e 390×844, com textos legíveis e sem erros de página. O enquadramento estreito recorta a cena; isso não declara suporte a gameplay móvel.
-- Missão iniciada pelo botão com Enter: menu oculto e cenário 3D/objetivos presentes, sem erros de página. O clique de mouse automatizado excedeu o tempo de espera; PointerLock físico continua não validado.
+## Executar o ZIP
+Node.js 22.12+; npm install --ignore-scripts; npm run dev:local; http://127.0.0.1:5173. npm run test:local executa testes do motor. npm run build:local gera dist-local. A primeira instalação requer internet; JPEG e fontes ficam locais depois. Não abrir index.html diretamente.
