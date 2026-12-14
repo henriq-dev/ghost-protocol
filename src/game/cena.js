@@ -450,9 +450,23 @@ export function criarCena(renderer, aj) {
   // ---------- Âncora: bastão de choque em primeira pessoa e efeitos de golpe ----------
   const arma = new THREE.Group(); arma.position.set(0.13, -0.1, -0.24); arma.rotation.set(-0.5, -0.15, -0.2); mao.add(arma);
   const matPonta = new THREE.MeshBasicMaterial({ color: hdr(COR.ciano, 2.2) });
-  semSombra(caixa(0.022, 0.022, 0.15, mats.escuro, 0, 0, 0.03, arma));
-  semSombra(caixa(0.026, 0.026, 0.04, mats.armadura, 0, 0, 0.09, arma));
-  const ponta = semSombra(caixa(0.012, 0.012, 0.13, matPonta, 0, 0, -0.07, arma));
+  // Âncora: bastão modelado com cilindros (eixo Z) — cabo, anéis de energia, bobinas e emissor
+  const cil = (r1, r2, c, mat, z, pai = arma, seg = 14) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, c, seg).rotateX(Math.PI / 2), mat);
+    m.position.z = z; semSombra(m); pai.add(m); return m;
+  };
+  cil(0.014, 0.014, 0.1, mats.escuro, 0.075);                      // cabo
+  [0.045, 0.075, 0.105].forEach((z) => cil(0.0155, 0.0155, 0.006, mats.armadura, z));   // aros do cabo
+  cil(0.019, 0.016, 0.03, mats.armadura, 0.02);                    // guarda de mão
+  cil(0.0085, 0.0085, 0.11, mats.armadura, -0.05);                 // haste
+  [-0.03, -0.055, -0.08].forEach((z) => cil(0.0125, 0.0125, 0.007, matPonta, z, arma, 12));  // bobinas brilhantes
+  const ponta = cil(0.0065, 0.0065, 0.13, matPonta, -0.07, arma, 8);   // núcleo de energia (referência do golpe)
+  const bulbo = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 8), matPonta); bulbo.position.z = -0.125; semSombra(bulbo); arma.add(bulbo);
+  // Mão (luva) segurando o cabo e antebraço descendo para fora da tela
+  semSombra(caixa(0.03, 0.026, 0.044, mats.roupa, 0, -0.004, 0.09, arma));
+  [0, 1, 2, 3].forEach((i) => semSombra(caixa(0.007, 0.012, 0.034, mats.bota, -0.0105 + i * 0.007, 0.014, 0.075, arma)));
+  semSombra(caixa(0.012, 0.012, 0.03, mats.armadura, 0.0, -0.004, 0.058, arma));
+  semSombra(caixa(0.03, 0.026, 0.07, mats.roupa, 0.002, -0.014, 0.14, arma)).rotation.x = 0.35;   // antebraço curto, fora do campo de visão
   const luzArma = new THREE.PointLight(COR.ciano, 0.08, 0.9, 2); luzArma.position.set(0, 0, -0.1); arma.add(luzArma);
   // Rastro do golpe: arco aditivo preso à câmera (custo de 1 malha)
   const matArco = new THREE.MeshBasicMaterial({ color: hdr(COR.ciano, 2.4), transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });

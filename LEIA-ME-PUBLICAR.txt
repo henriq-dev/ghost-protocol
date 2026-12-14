@@ -1,19 +1,14 @@
-GHOST PROTOCOL v1.8.7 - PACOTE UNICO (GitHub Pages + Vercel)
+GHOST PROTOCOL v1.8.8 - PACOTE UNICO (GitHub Pages + Vercel)
 
 COMO SUBIR
-1. Extraia este zip DENTRO da pasta do seu repositorio (a que tem a pasta .git), aceitando substituir arquivos.
-2. GitHub Desktop / git:  git add -A  ->  commit  ->  push.
-3. GitHub Pages (Settings > Pages): Deploy from a branch, branch main, pasta /(root).
-4. Vercel: nao precisa mexer. O vercel.json agora publica a raiz como esta (sem build).
+1. Extraia este zip DENTRO da pasta do repositorio (a que tem a pasta .git), aceitando substituir arquivos.
+2. GitHub Desktop: commit + push. A Vercel e o GitHub Pages publicam sozinhos.
+3. Abra os dois links com Ctrl+Shift+R.
 
-O QUE ESTAVA ERRADO
-O index.html da raiz era o de desenvolvimento (chamava /src/local.js, que o navegador nao consegue rodar) e o
-vercel.json compilava com o config errado. Resultado: tela branca.
+NOVIDADE v1.8.8
+- Bastao de choque remodelado em primeira pessoa: cabo com aros, guarda de mao, haste, bobinas brilhantes,
+  nucleo de energia, emissor e luva com 4 dedos. Hitbox/golpe inalterados.
 
-O QUE MUDOU
-- index.html (raiz) = jogo ja compilado, com caminhos relativos (./assets/...), igual em qualquer endereco.
-- index.dev.html = o antigo index.html, guardado para desenvolvimento. Para recompilar: renomeie para index.html,
-  rode  npx vite build --config vite.config.local.mjs --base ./ --outDir dist-rel  e copie o resultado para a raiz.
-- Se der erro ao iniciar, agora aparece em texto vermelho na tela (em vez de ficar branco).
-- src/local.js: caminho do fundo do menu corrigido.
-Arquivos antigos (game.js, style.css, img/) nao sao mais usados; pode apagar se quiser.
+Mantido: index.html compilado na raiz (caminhos ./assets), vercel.json sem build, .nojekyll, index.dev.html (fonte).
+Os arquivos src/game/cena.js, src/game/interface.js e package.json acompanham so para o codigo-fonte ficar igual.
+Os pontos pendentes da v1.8.x (variedade por partida, rendicao nao letal etc.) continuam como estavam.
