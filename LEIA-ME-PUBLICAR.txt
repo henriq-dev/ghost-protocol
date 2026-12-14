@@ -1,14 +1,21 @@
-GHOST PROTOCOL v1.8.8 - PACOTE UNICO (GitHub Pages + Vercel)
+GHOST PROTOCOL v1.8.8 + PWA - PACOTE UNICO (GitHub Pages + Vercel)
 
 COMO SUBIR
 1. Extraia este zip DENTRO da pasta do repositorio (a que tem a pasta .git), aceitando substituir arquivos.
 2. GitHub Desktop: commit + push. A Vercel e o GitHub Pages publicam sozinhos.
 3. Abra os dois links com Ctrl+Shift+R.
 
-NOVIDADE v1.8.8
-- Bastao de choque remodelado em primeira pessoa: cabo com aros, guarda de mao, haste, bobinas brilhantes,
-  nucleo de energia, emissor e luva com 4 dedos. Hitbox/golpe inalterados.
+PWA (NOVO)
+- Instalar: no Chrome/Edge aparece o botao "INSTALAR" (pilula verde no topo) e o icone de instalar na barra de enderecos.
+- Offline: depois da 1a abertura o jogo abre e roda sem internet (arquivos guardados no navegador).
+- Atualizacao: ao fazer um push novo, o jogo detecta a versao nova e mostra "Nova versao disponivel - ATUALIZAR".
+  Se voce nao clicar, continua na versao atual; ao clicar, recarrega ja na nova.
+- A versao do cache muda sozinha (hash do conteudo): mexeu em qualquer arquivo, o aviso aparece.
 
-Mantido: index.html compilado na raiz (caminhos ./assets), vercel.json sem build, .nojekyll, index.dev.html (fonte).
-Os arquivos src/game/cena.js, src/game/interface.js e package.json acompanham so para o codigo-fonte ficar igual.
-Os pontos pendentes da v1.8.x (variedade por partida, rendicao nao letal etc.) continuam como estavam.
+SE FOR RECOMPILAR O JOGO NO FUTURO
+  npx vite build --config vite.config.local.mjs --base ./ --outDir dist-rel
+  node scripts/gerar-pwa.mjs dist-rel        (SEMPRE depois do build: gera o sw.js)
+  copie o conteudo de dist-rel para a raiz do repositorio (mantendo index.html compilado, nao o dev).
+(index.dev.html = o index.html de desenvolvimento; renomeie para index.html so durante o build.)
+
+Mantido: v1.8.8 com bastao novo, vercel.json sem build, .nojekyll, caminhos relativos (./assets).

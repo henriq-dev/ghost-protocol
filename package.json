@@ -15,7 +15,8 @@
     "dev:local": "vite --config vite.config.local.mjs",
     "build:local": "vite build --config vite.config.local.mjs",
     "build:pages": "vite build --config vite.config.local.mjs --mode pages",
-    "test:local": "vitest run --config tests/vitest.local.mjs"
+    "test:local": "vitest run --config tests/vitest.local.mjs",
+    "pwa": "node scripts/gerar-pwa.mjs dist-rel"
   },
   "overrides": {
     "rolldown": "1.2.1",
